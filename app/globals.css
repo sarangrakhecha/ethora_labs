@@ -54,8 +54,10 @@ p, li, dd, dt, figcaption, blockquote, label, summary { text-wrap: pretty; }
   /* Repeated card/list text (service and product feature lists, the culture grid,
      nav dropdown descriptions, the footer blurb) sits in too narrow a column for
      justify to look good -- short lines there show visible gaps rather than reading
-     smoothly. Long-form paragraphs outside a <li> keep the justified treatment above. */
-  li .leading-relaxed, footer .leading-relaxed { text-align: left; }
+     smoothly. Long-form paragraphs outside a <li> keep the justified treatment above.
+     Needs `li` and `li.leading-relaxed` as well as the descendant form: the class can sit
+     on the <li> itself or on its <ul> (inherited), and neither is a descendant match. */
+  li, li.leading-relaxed, li .leading-relaxed, footer .leading-relaxed { text-align: left; }
 }
 
 .gold-rule { display: block; height: 1px; width: 3rem; background: var(--gold); }

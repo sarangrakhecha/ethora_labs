@@ -275,6 +275,27 @@ const run = async () => {
     check(`${route}: no duplicate ids [P1]`, dupes.length === 0, dupes.join(", "));
   }
 
+  /* -------------------------------------------- list items are never justified */
+  // Regression: the global "justify anything with leading-relaxed" rule exempted
+  // `li .leading-relaxed` (a descendant) but not an <li> carrying the class itself, so
+  // the services page's "Typical deliverables" grid -- narrow three-column list items --
+  // rendered justified, with huge gaps between words ("A    written    test    strategy").
+  // Checked on every route, since seven different lists used the same pattern.
+  console.log("\nList items are not justified");
+  for (const route of ROUTES) {
+    await page.goto(BASE + route);
+    const justified = await page.evaluate(() => {
+      const bad = [];
+      for (const li of document.querySelectorAll("li")) {
+        for (const el of [li, ...li.querySelectorAll("*")]) {
+          if (getComputedStyle(el).textAlign === "justify") { bad.push((li.textContent || "").trim().slice(0, 40)); break; }
+        }
+      }
+      return bad;
+    });
+    check(`${route}: no justified list items [P1]`, justified.length === 0, justified.slice(0, 3).join(" | "));
+  }
+
   /* ------------------------------------------------------------------ SEO + a11y */
   /* --------------------------------- product panels: artwork band + CTA stay in place */
   console.log("\nProduct panels");
