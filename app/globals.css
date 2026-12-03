@@ -43,22 +43,12 @@ body { background: var(--navy); color: var(--ivory); font-family: var(--font-san
 h1, h2, h3, h4, h5, h6, .text-balance { text-wrap: balance; }
 p, li, dd, dt, figcaption, blockquote, label, summary { text-wrap: pretty; }
 
-/* Justify body prose wherever there's room for it to read well: every multi-line
-   paragraph in the codebase already carries `leading-relaxed` as its marker, so that
-   class doubles as the selector here rather than touching dozens of components.
-   Narrower than `sm`, a justified column gets noticeably uneven word gaps, so this
-   stays left-aligned (ragged) below that width. The justify spec never stretches a
-   paragraph's last line, so the noWidow() orphan-prevention above is unaffected. */
-@media (min-width: 640px) {
-  .leading-relaxed { text-align: justify; text-justify: inter-word; }
-  /* Repeated card/list text (service and product feature lists, the culture grid,
-     nav dropdown descriptions, the footer blurb) sits in too narrow a column for
-     justify to look good -- short lines there show visible gaps rather than reading
-     smoothly. Long-form paragraphs outside a <li> keep the justified treatment above.
-     Needs `li` and `li.leading-relaxed` as well as the descendant form: the class can sit
-     on the <li> itself or on its <ul> (inherited), and neither is a descendant match. */
-  li, li.leading-relaxed, li .leading-relaxed, footer .leading-relaxed { text-align: left; }
-}
+/* Body text is left-aligned (ragged right) everywhere. It used to be justified, but
+   justification stretches word gaps unpredictably in narrow columns and short
+   two-line paragraphs (28px gaps against a ~5px normal space on hero intros), and no
+   amount of per-selector exemption kept up with where text actually wraps. The e2e
+   suite measures real word gaps on every route, so a re-introduced justify rule that
+   misbehaves anywhere fails there rather than on someone's screen. */
 
 .gold-rule { display: block; height: 1px; width: 3rem; background: var(--gold); }
 

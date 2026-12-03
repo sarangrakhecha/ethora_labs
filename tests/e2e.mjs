@@ -275,25 +275,51 @@ const run = async () => {
     check(`${route}: no duplicate ids [P1]`, dupes.length === 0, dupes.join(", "));
   }
 
-  /* -------------------------------------------- list items are never justified */
-  // Regression: the global "justify anything with leading-relaxed" rule exempted
-  // `li .leading-relaxed` (a descendant) but not an <li> carrying the class itself, so
-  // the services page's "Typical deliverables" grid -- narrow three-column list items --
-  // rendered justified, with huge gaps between words ("A    written    test    strategy").
-  // Checked on every route, since seven different lists used the same pattern.
-  console.log("\nList items are not justified");
-  for (const route of ROUTES) {
-    await page.goto(BASE + route);
-    const justified = await page.evaluate(() => {
-      const bad = [];
-      for (const li of document.querySelectorAll("li")) {
-        for (const el of [li, ...li.querySelectorAll("*")]) {
-          if (getComputedStyle(el).textAlign === "justify") { bad.push((li.textContent || "").trim().slice(0, 40)); break; }
+  /* ------------------------------------------- no stretched gaps between words */
+  // Regression: body text was justified, which stretched gaps between words wherever a
+  // paragraph wrapped into a narrow or short block -- "A    written    test    strategy"
+  // in the services deliverables grid, 28px gaps on hero intros. Per-selector exemptions
+  // never kept up, so this measures the rendered result instead: on every route, at
+  // several widths, no line of text may have a gap between two words that is much wider
+  // than a normal space. Ragged text always measures exactly one space, so it passes.
+  console.log("\nNo stretched gaps between words");
+  const findStretchedGaps = () => {
+    const bad = [];
+    for (const el of document.querySelectorAll("p, li, dd, blockquote, figcaption, span, div, h1, h2, h3")) {
+      const tn = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!tn.length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || el.offsetParent === null) continue;
+      const c = document.createElement("canvas").getContext("2d");
+      c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const space = c.measureText(" ").width || 4;
+      let maxGap = 0;
+      for (const n of tn) {
+        const re = /\S+/g;
+        let m, prev = null;
+        while ((m = re.exec(n.textContent))) {
+          const r = document.createRange();
+          r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+          const rects = r.getClientRects();
+          if (!rects.length) continue;
+          const first = rects[0], last = rects[rects.length - 1];
+          if (prev && Math.abs(first.top - prev.top) < 4) maxGap = Math.max(maxGap, first.left - prev.right);
+          prev = last;
         }
       }
-      return bad;
-    });
-    check(`${route}: no justified list items [P1]`, justified.length === 0, justified.slice(0, 3).join(" | "));
+      if (maxGap > space * 2.2 + 1) bad.push(`${Math.round(maxGap)}px: ${el.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}`);
+    }
+    return bad;
+  };
+  for (const width of [640, 1024, 1440]) {
+    const gp = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const route of ROUTES) {
+      await gp.goto(BASE + route);
+      await gp.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+      const bad = await gp.evaluate(findStretchedGaps);
+      check(`${route} @${width}px: no stretched word gaps [P1]`, bad.length === 0, bad.slice(0, 2).join(" | "));
+    }
+    await gp.close();
   }
 
   /* ------------------------------------------------------------------ SEO + a11y */
