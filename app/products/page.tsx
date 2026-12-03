@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import Image from "next/image";
 import { products, productVision, whyWeBuild, productsConnect, productsClosing, recurrAudiences, recurrSavingsNote } from "@/lib/products";
@@ -21,8 +22,7 @@ const url = "https://ethoralabs.co/products/";
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, siteName: "Ethora Labs", type: "website", images: ["/og.png"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+  ...share({ path: "/products/", title, description, card: "products" }),
 };
 
 const culprit = products.find((p) => p.slug === "culprit")!;

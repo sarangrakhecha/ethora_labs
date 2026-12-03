@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
 import { Icon } from "@/components/Icons";
 import { engagementSteps, site } from "@/lib/content";
 
+const title = "Ethora Labs | Contact";
+const description = "Have a product idea, an engineering challenge or a quality goal in mind? Start a conversation with Ethora Labs.";
+
 export const metadata: Metadata = {
-  title: "Ethora Labs | Contact",
-  description: "Have a product idea, an engineering challenge or a quality goal in mind? Start a conversation with Ethora Labs.",
+  title, description,
   alternates: { canonical: "https://ethoralabs.co/contact/" },
+  ...share({ path: "/contact/", title, description, card: "contact" }),
 };
 
 export default function ContactPage() {

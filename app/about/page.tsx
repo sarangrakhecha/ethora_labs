@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
@@ -15,10 +16,13 @@ const principles = [
   { icon: "shield", title: "Honest assessment", body: "Make uncertainty and risk visible, even when inconvenient." },
 ] as const;
 
+const title = "Ethora Labs | About";
+const description = "Ethora Labs is an engineering-led technology consultancy working across software engineering, quality engineering, test automation and CI/CD, and engineering prototypes. How we work, and why.";
+
 export const metadata: Metadata = {
-  title: "Ethora Labs | About",
-  description: "Ethora Labs is an engineering-led technology consultancy working across software engineering, quality engineering, test automation and CI/CD, and engineering prototypes. How we work, and why.",
+  title, description,
   alternates: { canonical: "https://ethoralabs.co/about/" },
+  ...share({ path: "/about/", title, description, card: "about" }),
 };
 
 // ETHORA — our own name, spelled out as six behaviours rather than slogans.

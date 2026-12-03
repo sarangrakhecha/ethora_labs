@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import { products, recurrVision, recurrAudiences, recurrSavingsNote } from "@/lib/products";
 import ScreenshotStrip from "@/components/ScreenshotStrip";
@@ -20,8 +21,7 @@ export const metadata: Metadata = {
   title: `${recurr.name} | Ethora Labs`,
   description: recurr.summary,
   alternates: { canonical: "https://ethoralabs.co/products/recurr/" },
-  openGraph: { title: `${recurr.name} | Ethora Labs`, description: recurr.summary, url: "https://ethoralabs.co/products/recurr/", siteName: "Ethora Labs", type: "website", images: ["/og.png"] },
-  twitter: { card: "summary_large_image", title: `${recurr.name} | Ethora Labs`, description: recurr.summary, images: ["/og.png"] },
+  ...share({ path: "/products/recurr/", title: `${recurr.name} | Ethora Labs`, description: recurr.summary, card: "recurr" }),
 };
 
 export default function RecurrPage() {

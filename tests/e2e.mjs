@@ -463,6 +463,44 @@ const run = async () => {
   check("sitemap lists every service", ROUTES.filter((r) => r.startsWith("/services/")).every((r) => smBody.includes(r)));
   check("robots.txt points at the sitemap", (await (await page.goto(BASE + "/robots.txt")).text()).includes("sitemap.xml"));
 
+  /* ---------------------------------------------------- link previews (WhatsApp etc.) */
+  // Regression: /about/, /approach/, /contact/ and /products/terminalquest/ declared no
+  // Open Graph tags of their own, so they inherited the homepage's -- title, description
+  // and og:url all said "https://ethoralabs.co/" -- and a pasted link previewed as (or was
+  // folded into) the homepage. Checked on every route: its share URL is its own, its title
+  // is its own, and the card image exists at the size WhatsApp renders well (1200x630, under
+  // its ~300KB limit). The image is fetched from the local build, whatever host the tag names.
+  console.log("\nLink previews");
+  const shareMeta = async (route) => {
+    await page.goto(BASE + route);
+    return page.evaluate(() => {
+      const og = (p) => document.querySelector(`meta[property="${p}"]`)?.content ?? "";
+      return {
+        title: og("og:title"), description: og("og:description"), url: og("og:url"), image: og("og:image"),
+        w: og("og:image:width"), h: og("og:image:height"), tw: document.querySelector('meta[name="twitter:image"]')?.content ?? "",
+        canonical: document.querySelector("link[rel=canonical]")?.href ?? "",
+      };
+    });
+  };
+  const homeShare = await shareMeta("/");
+  const seenImages = new Map();
+  for (const route of ROUTES) {
+    const m = await shareMeta(route);
+    const abs = `https://ethoralabs.co${route}`;
+    check(`${route}: og:url is its own URL [P1]`, m.url === abs, `og:url=${m.url}`);
+    check(`${route}: og:url matches canonical [P1]`, !m.canonical || m.url === m.canonical, `${m.url} vs ${m.canonical}`);
+    if (route !== "/") check(`${route}: og:title/description are its own, not the homepage's [P1]`, m.title && m.title !== homeShare.title && m.description !== homeShare.description, m.title);
+    check(`${route}: twitter:image matches og:image [P1]`, m.image && m.tw === m.image, `${m.image} vs ${m.tw}`);
+    const imgPath = m.image.replace("https://ethoralabs.co", "");
+    const res = await fetch(BASE + imgPath);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const png = res.ok && buf.subarray(1, 4).toString() === "PNG";
+    const [w, h] = png ? [buf.readUInt32BE(16), buf.readUInt32BE(20)] : [0, 0];
+    check(`${route}: share image is a 1200x630 PNG under 300KB [P1]`, png && w === 1200 && h === 630 && buf.length < 300 * 1024, `${imgPath} ${res.status} ${w}x${h} ${Math.round(buf.length / 1024)}KB`);
+    seenImages.set(m.image, [...(seenImages.get(m.image) ?? []), route]);
+  }
+  check("every page has its own share card [P2]", [...seenImages.values()].every((rs) => rs.length === 1), [...seenImages].filter(([, rs]) => rs.length > 1).map(([i, rs]) => `${i}: ${rs.join(", ")}`).join(" | "));
+
   console.log("\nAccessibility basics");
   await page.goto(BASE + "/services/quality-engineering/");
   const a11y = await page.evaluate(() => {

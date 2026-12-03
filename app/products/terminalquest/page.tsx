@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import { products, openSource } from "@/lib/products";
 import ProductArt from "@/components/ProductArt";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: `${openSource.name} | Ethora Labs`,
   description: openSource.summary,
   alternates: { canonical: "https://ethoralabs.co/products/terminalquest/" },
+  ...share({ path: "/products/terminalquest/", title: `${openSource.name} | Ethora Labs`, description: openSource.summary, card: "terminalquest" }),
 };
 
 export default function TerminalQuestPage() {

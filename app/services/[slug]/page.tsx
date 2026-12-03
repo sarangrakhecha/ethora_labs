@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { services, getService, SERVICE_ENGAGEMENT_NOTE } from "@/lib/services";
@@ -23,8 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: s.metaTitle,
     description: s.metaDescription,
     alternates: { canonical: url },
-    openGraph: { title: s.metaTitle, description: s.metaDescription, url, type: "website", images: ["/og.png"] },
-    twitter: { card: "summary_large_image", title: s.metaTitle, description: s.metaDescription, images: ["/og.png"] },
+    ...share({ path: `/services/${s.slug}/`, title: s.metaTitle, description: s.metaDescription, card: s.slug }),
   };
 }
 

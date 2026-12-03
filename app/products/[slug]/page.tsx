@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products, CULPRIT_STORE_URL } from "@/lib/products";
@@ -26,8 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title, description: p.summary,
     alternates: { canonical: url },
-    openGraph: { title, description: p.summary, url, siteName: "Ethora Labs", type: "website", images: ["/og.png"] },
-    twitter: { card: "summary_large_image", title, description: p.summary, images: ["/og.png"] },
+    ...share({ path: `/products/${p.slug}/`, title, description: p.summary, card: p.slug }),
   };
 }
 

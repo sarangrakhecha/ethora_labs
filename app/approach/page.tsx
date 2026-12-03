@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import { stages } from "@/lib/content";
 import { noWidow } from "@/lib/typography";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 
+const title = "Ethora Labs | Our Approach";
+const description = "A problem-first, engineering-led approach to software: how Ethora Labs moves from an unclear problem to a working, reliable system.";
+
 export const metadata: Metadata = {
-  title: "Ethora Labs | Our Approach",
-  description: "A problem-first, engineering-led approach to software: how Ethora Labs moves from an unclear problem to a working, reliable system.",
+  title, description,
   alternates: { canonical: "https://ethoralabs.co/approach/" },
+  ...share({ path: "/approach/", title, description, card: "approach" }),
 };
 
 export default function ApproachPage() {

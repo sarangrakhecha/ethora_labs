@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { share } from "@/lib/share";
 import Link from "next/link";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import TechnologyExplorer from "@/components/TechnologyExplorer";
@@ -26,8 +27,7 @@ const url = "https://ethoralabs.co/technologies/";
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, siteName: "Ethora Labs", type: "website", images: ["/og.png"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+  ...share({ path: "/technologies/", title, description, card: "technologies" }),
 };
 
 export default function TechnologiesPage() {
