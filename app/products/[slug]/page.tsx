@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <Reveal>
             {shots.length > 0 ? (
-              <ScreenshotStrip shots={shots} label={p.name} cardWidthClass={shots[0].h > shots[0].w ? "w-[58vw] sm:w-[15rem]" : undefined} />
+              <ScreenshotStrip shots={shots} label={p.name} cardWidthClass={shots[0].h > shots[0].w ? "w-[58vw] sm:w-[15rem] lg:w-[11rem] xl:w-[14rem]" : undefined} />
             ) : (
               <>
                 <div className="overflow-hidden rounded-xl border border-ivory/15">

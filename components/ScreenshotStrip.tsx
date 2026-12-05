@@ -16,6 +16,7 @@ export default function ScreenshotStrip({ shots, label = "Screenshots", cardWidt
   const [active, setActive] = useState(0);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [canScroll, setCanScroll] = useState(true);
   // Which card indices represent a genuinely distinct scroll position, at the current
   // width. Near the end, several trailing cards can share one position because there
   // is not enough track left to left-align each one separately — a dot for each of
@@ -30,6 +31,7 @@ export default function ScreenshotStrip({ shots, label = "Screenshots", cardWidt
     const recomputeDots = () => {
       const maxScroll = track.scrollWidth - track.clientWidth;
       const last = shots.length - 1;
+      setCanScroll(maxScroll > 1);
       if (maxScroll <= 0) { setDotIndices(shots.map((_, i) => i)); return; }
       const reachable: number[] = [];
       cardRefs.current.forEach((el, i) => {
@@ -118,7 +120,7 @@ export default function ScreenshotStrip({ shots, label = "Screenshots", cardWidt
       <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-navy-deep to-transparent transition-opacity ${atEnd ? "opacity-0" : "opacity-100"}`} />
 
       {/* Dots: one per genuinely reachable stop, not one per image. */}
-      <div className="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label={`${label} position`}>
+      <div className={`mt-4 items-center justify-center gap-2 ${canScroll ? "flex" : "hidden"}`} role="tablist" aria-label={`${label} position`}>
         {dotIndices.map((i) => (
           <button
             key={shots[i].src}
