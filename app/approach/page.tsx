@@ -5,17 +5,25 @@ import { stages } from "@/lib/content";
 import { noWidow } from "@/lib/typography";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
+import EngagementExplorer from "@/components/EngagementExplorer";
 import { Icon } from "@/components/Icons";
 
 // How an engagement runs, end to end. Complements the four stages above: those are
 // how we think about a problem; this is the order things happen when we work with you.
 const engagement = [
-  { icon: "target", title: "Understand", body: "Go beyond the brief to the product, the constraints and what the business actually needs." },
-  { icon: "pen", title: "Shape", body: "Design the solution around reliability, security and long-term maintainability." },
-  { icon: "layers", title: "Plan", body: "Break the work into tasks, map the dependencies and agree realistic milestones." },
-  { icon: "code", title: "Build", body: "Disciplined engineering, with code review and tests written alongside the code." },
-  { icon: "shield", title: "Test", body: "Automated checks and real-world scenarios, run continuously rather than at the end." },
-  { icon: "loop", title: "Evolve", body: "Refine and improve as your product and your needs change." },
+  { icon: "target", title: "Understand", body: "Go beyond the brief to the product, the constraints and what the business actually needs.", deliverable: "A written problem statement and a short list of the risks worth testing first.", ai: "Summarise unfamiliar code, logs and documents so we get oriented faster.", check: "Every summary is checked against the source before we rely on it." },
+  { icon: "pen", title: "Shape", body: "Design the solution around reliability, security and long-term maintainability.", deliverable: "An architecture outline with the trade-offs and reasons written down.", ai: "Explore alternative designs and edge cases as a quick second opinion.", check: "Engineers make the decisions and record why; AI only widens the options." },
+  { icon: "layers", title: "Plan", body: "Break the work into tasks, map the dependencies and agree realistic milestones.", deliverable: "Milestones, dependencies and a test strategy you can hold us to.", ai: "Draft task breakdowns and test scenarios from the requirements.", check: "We review and trim every plan; nothing is committed on autopilot." },
+  { icon: "code", title: "Build", body: "Disciplined engineering, with code review and tests written alongside the code.", deliverable: "Reviewed, tested code delivered in small increments you can see working.", ai: "AI-assisted coding for boilerplate, refactoring and migrations.", check: "AI-written code goes through the same review and tests as any other." },
+  { icon: "shield", title: "Test", body: "Automated checks and real-world scenarios, run continuously rather than at the end.", deliverable: "Automated suites in your pipeline and a clear verdict on release readiness.", ai: "Generate candidate test cases and triage failures to likely causes.", check: "We keep only tests that assert real behaviour and that we can explain." },
+  { icon: "loop", title: "Evolve", body: "Refine and improve as your product and your needs change.", deliverable: "Fixes and improvements prioritised from how the product is really used.", ai: "Find patterns across bug reports and feedback to suggest what to improve.", check: "What matters most stays a human, business decision." },
+] as const;
+
+const aiCapabilities = [
+  { icon: "bolt", title: "AI features in your product", body: "Search, summarisation and assistants built into your workflows, with sensible fallbacks when the model is wrong." },
+  { icon: "database", title: "Knowledge from your own data", body: "Retrieval over your documents and systems, so answers come from your sources and can be traced back to them." },
+  { icon: "check", title: "Evaluation and guardrails", body: "Test sets and regression checks for model output, plus limits on what an AI feature may do." },
+  { icon: "branch", title: "AI-assisted engineering", body: "Code review, test generation and triage wired into your pipeline, with a person accountable for every change." },
 ] as const;
 
 const principles = [
@@ -106,23 +114,8 @@ export default function ApproachPage() {
             </p>
           </Reveal>
 
-          {/* Connected steps: a line runs behind the icons on wide screens; stacked on small ones. */}
-          <Reveal delay={80}>
-            <ol className="relative mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
-              <span className="absolute left-[8.33%] right-[8.33%] top-7 hidden h-px bg-gold/30 lg:block" aria-hidden="true" />
-              {engagement.map((e, i) => (
-                <li key={e.title} className="relative flex items-start gap-4 sm:flex-col sm:items-center sm:gap-0 sm:text-center">
-                  <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-navy text-gold">
-                    <Icon name={e.icon} className="h-6 w-6" />
-                  </span>
-                  <div className="sm:mt-4">
-                    <p className="text-sm font-medium text-gold">{i + 1}</p>
-                    <h3 className="font-serif text-xl">{e.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-dark sm:px-1">{noWidow(e.body)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <Reveal delay={80} className="mt-12">
+            <EngagementExplorer steps={engagement} />
           </Reveal>
 
           <Reveal delay={120} className="mt-16">
@@ -138,6 +131,31 @@ export default function ApproachPage() {
             <p className="mt-8 rounded-lg border border-gold/30 bg-navy-deep px-6 py-5 text-center font-serif text-xl sm:text-2xl">
               We aim to build systems that stay <em className="text-gold">reliable</em>, <em className="text-gold">maintainable</em> and <em className="text-gold">relevant</em> over time.
             </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="on-light bg-ivory text-ink">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+          <Reveal>
+            <div className="flex items-center gap-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-gold-deep font-serif text-xl text-ivory" aria-hidden="true">3</span>
+              <h2 className="font-serif text-3xl sm:text-4xl">AI, where it earns its place</h2>
+            </div>
+            <p className="mt-5 max-w-2xl leading-relaxed text-muted-light">
+              {noWidow("We use AI as an engineering tool and build it into products when it genuinely helps. Either way it is tested, measured and reviewed like everything else.")}
+            </p>
+          </Reveal>
+          <Reveal delay={80}>
+            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {aiCapabilities.map((c) => (
+                <li key={c.title} className="rounded-lg border border-gold-deep/25 bg-white/50 p-5">
+                  <Icon name={c.icon} className="h-7 w-7 text-gold-deep" />
+                  <h3 className="mt-4 font-medium">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-light">{noWidow(c.body)}</p>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>
