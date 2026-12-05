@@ -196,6 +196,20 @@ describe("content integrity", () => {
     assert.equal(culprit.waitlistEmail, undefined, "an available product should not have a waitlist address");
   });
 
+  test("Jain Sphere links to its real Google Play listing and its screenshots exist", async () => {
+    const { existsSync } = await import("node:fs");
+    const j = products.find((p) => p.slug === "jain-sphere");
+    const u = new URL(j.action.href);
+    assert.equal(u.hostname, "play.google.com");
+    assert.equal(u.searchParams.get("id"), "com.jainsphere.app");
+    assert.equal(j.status.available, true);
+    assert.equal(j.waitlistEmail, undefined, "an available product should not have a waitlist address");
+    for (const s of j.screenshots) {
+      assert.ok(existsSync(new URL(`../public${s.src}`, import.meta.url)), `missing ${s.src}`);
+      assert.ok(s.alt.length > 20 && s.caption.length > 5);
+    }
+  });
+
   test("every Recurr screenshot has real dimensions and descriptive text", () => {
     const recurr = products.find((p) => p.slug === "recurr");
     assert.ok(recurr.screenshots.length >= 3, "expected several real screenshots");

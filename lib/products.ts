@@ -23,13 +23,15 @@ export type Product = {
    * the abstract brand illustration, clearly labelled as one.
    */
   screenshots: { src: string; alt: string; caption: string; w: number; h: number }[];
-  art: "culprit" | "recurr";
+  art: "culprit" | "recurr" | "jain-sphere";
   /** Pre-launch products only: where to email to ask for early access. Never substitutes
    * for Ethora's own consulting contact address. */
   waitlistEmail?: string;
   /** A live landing/waitlist page for a pre-launch product -- distinct from the product
    * itself being available. Linked alongside the waitlist CTA, not in place of it. */
   websiteUrl?: string;
+  /** An external "get it" link (e.g. a Google Play listing) shown as the primary action. */
+  action?: { href: string; label: string };
 };
 
 export const products: Product[] = [
@@ -128,6 +130,50 @@ export const products: Product[] = [
     waitlistEmail: "hello@recurr.fyi",
     websiteUrl: "https://recurr.fyi",
   },
+  {
+    slug: "jain-sphere",
+    name: "Jain Sphere",
+    kind: "Android app",
+    tagline: "Daily Jain practice, in your pocket.",
+    summary:
+      "Jain Sphere is an Android app for daily Jain practice \u2014 a Jain calendar with sunrise and sunset timings, a pachchhkan library, shlokas and prayers, a temple and sthanak finder, and a quiz and kids corner, for you and your family.",
+    status: {
+      label: "Available on Google Play",
+      detail: "Jain Sphere is published and installable today.",
+      available: true,
+    },
+    areas: [],
+    features: [
+      { title: "Daily practice", body: "A home screen built around the day: sunrise and sunset timings, the tithi, upcoming festivals and reminders for pratikraman." },
+      { title: "Jain calendar", body: "The Jain calendar with festivals and observances such as Paryushan, so the dates that matter are visible ahead of time." },
+      { title: "Pachchhkan library", body: "Time-based, meal-restraint and tapasya pachchhkans in one browsable list, with a few favourites pinned for quick access." },
+      { title: "Shlokas and prayers", body: "A searchable library of mantras and principles \u2014 Navkar Mantra, Logassa Sutra and more \u2014 with many available offline." },
+      { title: "Temple and sthanak finder", body: "Find nearby Jain temples and sthanaks when travelling or away from home." },
+      { title: "Study, quiz and kids corner", body: "Quizzes with explanations for adults, and a Jain Sphere Kids corner with daily quests, sing-alongs and memory games." },
+    ],
+    screenshots: [
+      { src: "/products/jain-sphere/home.webp", w: 430, h: 960,
+        alt: "Jain Sphere home screen greeting the user, with sunrise time, the Jain tithi, a Paryushan day tracker and upcoming festivals.",
+        caption: "Home: the day\u2019s sunrise, tithi and festivals at a glance." },
+      { src: "/products/jain-sphere/pachchhkan.webp", w: 430, h: 960,
+        alt: "Jain Sphere Pachchhkan screen listing Navkarshi, Porsi, Sadh Porsi, Purimaddha and Avaddha Pachchhkan by time, with meal-restraint options below.",
+        caption: "Pachchhkan: time-based and meal-restraint vows in one list." },
+      { src: "/products/jain-sphere/shlokas.webp", w: 430, h: 960,
+        alt: "Jain Sphere Shlokas and Principles screen listing Navkar Mantra, Logassa Sutra, Namutthunam Sutra and other prayers, with duration and offline availability.",
+        caption: "Shlokas: a searchable library of mantras and prayers, many offline." },
+      { src: "/products/jain-sphere/kids.webp", w: 430, h: 960,
+        alt: "Jain Sphere Kids screen with a Today\u2019s Quest streak and activity cards including Meet the Tirthankaras, Sing-Along, Who Am I? and Memory Match.",
+        caption: "Kids: daily quests, sing-alongs and memory games." },
+      { src: "/products/jain-sphere/quiz.webp", w: 430, h: 960,
+        alt: "Jain Sphere quiz question about the Navkar Mantra with four answer options, a correct answer highlighted and an explanation below.",
+        caption: "Quiz: questions with a short explanation after each answer." },
+    ],
+    art: "jain-sphere",
+    action: {
+      href: "https://play.google.com/store/apps/details?id=com.jainsphere.app&hl=en",
+      label: "Get it on Google Play",
+    },
+  },
 ];
 
 /**
@@ -211,7 +257,7 @@ export const PHILOSOPHY_STAGES: PhilosophyStage[] = [
 
 export const productsConnect = {
   headline: "Different problems. The same principles.",
-  intro: "Culprit and Recurr solve very different problems, for very different people, and they do not share a platform, data or infrastructure. What connects them is how we approach building anything:",
+  intro: "Culprit, Recurr and Jain Sphere solve very different problems, for very different people, and they do not share a platform, data or infrastructure. What connects them is how we approach building anything:",
   points: [
     "Reduce unnecessary complexity.",
     "Make important information visible.",
@@ -222,7 +268,7 @@ export const productsConnect = {
 };
 
 export const productsClosing = noWidow(
-  "We build products because we believe engineering should make everyday work clearer, simpler and more dependable. Culprit and Recurr are two expressions of that belief — and our curiosity doesn't end there."
+  "We build products because we believe engineering should make everyday work clearer, simpler and more dependable. Culprit, Recurr and Jain Sphere are expressions of that belief — and our curiosity doesn't end there."
 );
 
 for (const s of PHILOSOPHY_STAGES) s.body = noWidow(s.body);

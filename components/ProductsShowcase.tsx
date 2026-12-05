@@ -5,7 +5,7 @@ import ExpandingPanels, { type Panel } from "./ExpandingPanels";
 const panels: Panel[] = [
   ...products.map((p) => ({
     key: p.slug,
-    icon: p.slug === "culprit" ? "target" : "loop",
+    icon: p.slug === "culprit" ? "target" : p.slug === "recurr" ? "loop" : "phone",
     art: p.art,
     title: p.name,
     subtitle: p.tagline,
@@ -39,7 +39,7 @@ export default function ProductsShowcase() {
         </Reveal>
 
         <Reveal delay={80} className="mt-12 block">
-          <ExpandingPanels heightClass="lg:h-[36rem]" panels={panels} />
+          <ExpandingPanels heightClass="xl:h-[36rem]" panels={panels} />
         </Reveal>
       </div>
     </section>

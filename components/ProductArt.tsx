@@ -5,7 +5,7 @@ import { useId } from "react";
  * These are abstract illustrations in Ethora's palette, never presented as product UI.
  * Culprit's real screenshots live in public/products/culprit/.
  */
-export default function ProductArt({ name, className = "" }: { name: "culprit" | "recurr" | "terminal"; className?: string }) {
+export default function ProductArt({ name, className = "" }: { name: "culprit" | "recurr" | "jain-sphere" | "terminal"; className?: string }) {
   // Scoped per instance -- a page can render this component more than once (e.g. the
   // Recurr page uses it for both a fallback screenshot and a standalone illustration),
   // and a hardcoded gradient id would collide across instances.
@@ -56,6 +56,29 @@ export default function ProductArt({ name, className = "" }: { name: "culprit" |
         <path d="M205 33v10M205 107v10M163 75h10M237 75h10" stroke="#C4A77A" strokeWidth="1.3" strokeLinecap="round" />
         <path d="M300 75h44" stroke="#C4A77A" strokeWidth="1.2" opacity=".5" />
         <path d="M338 70l6 5-6 5" stroke="#C4A77A" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </svg>
+    );
+  }
+
+  if (name === "jain-sphere") {
+    // A rising sun over concentric rings: the day's practice, kept in rhythm.
+    return (
+      <svg {...common}>
+        <defs>
+          <radialGradient id={gradId} cx="50%" cy="100%" r="70%">
+            <stop offset="0%" stopColor="#C4A77A" stopOpacity=".22" />
+            <stop offset="100%" stopColor="#C4A77A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="150" fill="#0B1420" />
+        <rect width="400" height="150" fill={`url(#${gradId})`} />
+        <g stroke="#C4A77A" fill="none">
+          {[100, 78, 56].map((r, i) => <circle key={r} cx="200" cy="128" r={r} strokeWidth="1.1" opacity={0.18 + i * 0.12} strokeDasharray={i === 1 ? "3 6" : undefined} />)}
+          <path d="M40 128H360" opacity=".35" />
+          {[-60, -30, 0, 30, 60].map((a) => <path key={a} d="M200 128V60" transform={`rotate(${a} 200 128)`} opacity=".18" />)}
+        </g>
+        <circle cx="200" cy="128" r="22" fill="#C4A77A" opacity=".9" />
+        <rect y="128" width="400" height="22" fill="#0B1420" />
       </svg>
     );
   }

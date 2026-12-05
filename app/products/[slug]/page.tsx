@@ -64,7 +64,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             </p>
             <p className="mt-2 max-w-xl text-muted-dark">{p.status.detail}</p>
           </div>
-          {storeLive ? (
+          {p.action ? (
+            <a href={p.action.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
+              {p.action.label} <Icon name="arrow" />
+            </a>
+          ) : storeLive ? (
             <a href={CULPRIT_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
               Add to Chrome <Icon name="arrow" />
             </a>
@@ -81,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <Reveal>
             {shots.length > 0 ? (
-              <ScreenshotStrip shots={shots} label={p.name} />
+              <ScreenshotStrip shots={shots} label={p.name} cardWidthClass={shots[0].h > shots[0].w ? "w-[58vw] sm:w-[15rem]" : undefined} />
             ) : (
               <>
                 <div className="overflow-hidden rounded-xl border border-ivory/15">

@@ -9,7 +9,7 @@ export type Panel = {
   key: string;
   icon: string;
   /** Optional diagram shown as a band across the top of the panel, in place of the icon. */
-  art?: "culprit" | "recurr" | "terminal";
+  art?: "culprit" | "recurr" | "jain-sphere" | "terminal";
   title: string;
   /** One short line, always visible. */
   subtitle: string;
@@ -26,11 +26,11 @@ export type Panel = {
  * its width with no dead space. Hover or keyboard focus sets the active panel; clicking
  * follows the link. Stacks to a plain list below lg, where width animation makes no sense.
  */
-export default function ExpandingPanels({ panels, heightClass = "lg:h-[38rem]" }: { panels: Panel[]; heightClass?: string }) {
+export default function ExpandingPanels({ panels, heightClass = "xl:h-[38rem]" }: { panels: Panel[]; heightClass?: string }) {
   const [active, setActive] = useState(0);
 
   return (
-    <ul className={`flex flex-col gap-4 lg:flex-row lg:gap-3 ${heightClass}`}>
+    <ul className={`flex flex-col gap-4 xl:flex-row xl:gap-3 ${heightClass}`}>
       {panels.map((p, i) => {
         const isActive = i === active;
         const inner: ReactNode = (
@@ -45,14 +45,14 @@ export default function ExpandingPanels({ panels, heightClass = "lg:h-[38rem]" }
             <span className={`block font-serif text-2xl leading-tight ${p.art ? "" : "mt-5"}`}>
               {p.title}
             </span>
-            <span className={`mt-2 block font-serif text-lg italic leading-snug text-muted-dark ${isActive ? "" : "lg:line-clamp-2"}`}>
+            <span className={`mt-2 block font-serif text-lg italic leading-snug text-muted-dark ${isActive ? "" : "xl:line-clamp-2"}`}>
               {p.subtitle}
             </span>
             <span
               // Inactive panels keep a clamped version rather than nothing, so a narrow
               // panel is not mostly empty; expanding simply lets it run to full length.
-              className={`mt-4 block leading-relaxed transition-colors duration-500 lg:border-t lg:border-gold/30 lg:pt-4 ${
-                isActive ? "text-ivory" : "text-muted-dark lg:line-clamp-4"
+              className={`mt-4 block leading-relaxed transition-colors duration-500 xl:border-t xl:border-gold/30 xl:pt-4 ${
+                isActive ? "text-ivory" : "text-muted-dark xl:line-clamp-4"
               }`}
             >
               {p.detail}
@@ -82,7 +82,7 @@ export default function ExpandingPanels({ panels, heightClass = "lg:h-[38rem]" }
           <li
             key={p.key}
             style={{ flexGrow: isActive ? 2.6 : 1 }}
-            className="min-w-0 transition-[flex-grow] duration-500 ease-out lg:basis-0"
+            className="min-w-0 transition-[flex-grow] duration-500 ease-out xl:basis-0"
           >
             {p.external ? (
               <a href={p.href} target="_blank" rel="noopener noreferrer"

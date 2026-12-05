@@ -16,7 +16,7 @@ import { Icon } from "@/components/Icons";
 const GOLD_DEEP = "#7a5f33";
 
 const title = "Our Products & Product Philosophy | Ethora Labs";
-const description = "Discover why Ethora Labs builds products and explore Culprit and Recurr—two tools designed to simplify real problems through thoughtful engineering.";
+const description = "Discover why Ethora Labs builds products and explore Culprit, Recurr and Jain Sphere—tools designed to simplify real problems through thoughtful engineering.";
 const url = "https://ethoralabs.co/products/";
 
 export const metadata: Metadata = {
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
 };
 
 const culprit = products.find((p) => p.slug === "culprit")!;
+const jainSphere = products.find((p) => p.slug === "jain-sphere")!;
 const recurr = products.find((p) => p.slug === "recurr")!;
 const culpritShot = culprit.screenshots[0];
 const recurrShot = recurr.screenshots[0];
@@ -187,6 +188,37 @@ export default function ProductsIndex() {
         </div>
       </section>
 
+      {/* D3. Jain Sphere */}
+      <section className="border-t border-ivory/10 bg-navy-deep">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8">
+          <Reveal>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">Android app</p>
+            <h2 className="mt-4 font-serif text-3xl sm:text-4xl">{jainSphere.name}</h2>
+            <p className="mt-2 font-serif text-xl italic text-muted-dark">{jainSphere.tagline}</p>
+            <p className="mt-6 leading-relaxed text-muted-dark">
+              Jain Sphere brings daily Jain practice together in one app: a Jain calendar with sunrise and sunset
+              timings, a pachchhkan library, shlokas and prayers, a temple and sthanak finder, and a quiz and kids
+              corner for the whole family.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href={jainSphere.action!.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
+                {jainSphere.action!.label} <Icon name="arrow" />
+              </a>
+              <Link href="/products/jain-sphere/" className="inline-flex items-center gap-2 text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">
+                Explore Jain Sphere
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="mx-auto flex max-w-md justify-center gap-4">
+              {jainSphere.screenshots.slice(0, 2).map((s) => (
+                <Image key={s.src} src={s.src} alt={s.alt} width={s.w} height={s.h} className="h-auto w-1/2 rounded-xl border border-ivory/15" />
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* E. What connects our products */}
       <section className="bg-navy-deep">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
@@ -214,12 +246,14 @@ export default function ProductsIndex() {
               <Link href="/products/culprit/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Culprit</Link>
               <span className="text-slate" aria-hidden="true">&middot;</span>
               <Link href="/products/recurr/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Recurr</Link>
+              <span className="text-slate" aria-hidden="true">&middot;</span>
+              <Link href="/products/jain-sphere/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Jain Sphere</Link>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <CtaBand>Have a product idea, or feedback on Culprit or Recurr? We&rsquo;d like to hear it.</CtaBand>
+      <CtaBand>Have a product idea, or feedback on Culprit, Recurr or Jain Sphere? We&rsquo;d like to hear it.</CtaBand>
     </>
   );
 }

@@ -8,7 +8,7 @@ import { services } from "@/lib/services";
 import { products } from "@/lib/products";
 import { nav, site } from "@/lib/content";
 
-// Only the two real Ethora products. TerminalQuest is open-source, not part of the
+// Only the real Ethora products. TerminalQuest is open-source, not part of the
 // Products division, and is intentionally not linked from here.
 const productLinks = products.map((p) => ({ slug: p.slug, name: p.name, tagline: p.tagline }));
 
