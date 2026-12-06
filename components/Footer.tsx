@@ -2,10 +2,6 @@ import Link from "next/link";
 import { Wordmark } from "./Icons";
 import { site } from "@/lib/content";
 
-// Short, already-established positioning (trimmed from the sitewide meta description in
-// app/layout.tsx) rather than new marketing copy invented for the footer.
-const DESCRIPTION = "Engineering-led software development, quality engineering and test automation.";
-
 const explore = [
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Technologies", href: "/technologies" },
@@ -29,7 +25,6 @@ export default function Footer() {
           <div>
             <Wordmark />
             <p className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-muted-dark">{site.signature}</p>
-            <p className="mt-1.5 max-w-[17rem] text-[13px] leading-snug text-muted-dark">{DESCRIPTION}</p>
           </div>
 
           <nav aria-label="Explore">
