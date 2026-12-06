@@ -320,3 +320,140 @@ describe("technologies", () => {
     for (const t of technologies) assert.equal(t.tier, "hands-on", `${t.id}: unexpected tier "${t.tier}"`);
   });
 });
+
+/* ------------------------------------------------------------------ added coverage */
+const { noWidow, noWidows } = await import("../lib/typography.ts");
+const { share } = await import("../lib/share.ts");
+const { existsSync, readFileSync: readFile } = await import("node:fs");
+// Parsed from source: importing scripts/og-cards.mjs would run the generator and rewrite the PNGs.
+const cardSrc = readFile(new URL("../scripts/og-cards.mjs", import.meta.url), "utf8");
+const CARDS = [...cardSrc.matchAll(/^\s*\{ id: "([^"]+)"([^\n]*)\},?$/gm)].map((m) => ({
+  id: m[1], title: /title: "([^"]+)"/.exec(m[2])?.[1], foot: /foot: "([^"]+)"/.exec(m[2])?.[1],
+}));
+
+describe("noWidow", () => {
+  test("[P2] joins the last two words with a non-breaking space", () => {
+    assert.equal(noWidow("one two three"), "one two three");
+  });
+  test("[P2] leaves single words, empty strings and trailing space safe", () => {
+    assert.equal(noWidow("word"), "word");
+    assert.equal(noWidow(""), "");
+    assert.equal(noWidow("one two "), "one two");
+  });
+  test("[P2] is idempotent and works on arrays", () => {
+    const once = noWidow("a b c d");
+    assert.equal(noWidow(once), once);
+    assert.deepEqual(noWidows(["a b", "c d e"]), ["a b", "c d e"]);
+  });
+});
+
+describe("share() link-preview tags", () => {
+  const t = share({ path: "/x/", title: "T", description: "D", card: "culprit" });
+  test("[P0] a page's tags use its own URL, not the homepage's", () => {
+    assert.equal(t.openGraph.url, "https://ethoralabs.co/x/");
+    assert.equal(t.openGraph.title, "T");
+  });
+  test("[P1] cards map to /og/<id>.png and the home card keeps /og.png", () => {
+    assert.equal(t.openGraph.images[0].url, "/og/culprit.png");
+    assert.equal(share({ path: "/", title: "T", description: "D", card: "home" }).openGraph.images[0].url, "/og.png");
+  });
+  test("[P1] the image is 1200x630 and Twitter uses the large card", () => {
+    assert.equal(t.openGraph.images[0].width, 1200);
+    assert.equal(t.openGraph.images[0].height, 630);
+    assert.equal(t.twitter.card, "summary_large_image");
+    assert.equal(t.twitter.images[0], t.openGraph.images[0].url);
+  });
+});
+
+describe("share cards", () => {
+  test("[P0] every product has a share card, in the generator and on disk", () => {
+    for (const p of products) {
+      assert.ok(existsSync(new URL(`../public/og/${p.slug}.png`, import.meta.url)), `no card file for ${p.slug}`);
+      assert.ok(CARDS.some((c) => c.id === p.slug), `${p.slug} missing from scripts/og-cards.mjs`);
+    }
+  });
+  test("[P1] card ids are unique and every card has a title and footer", () => {
+    assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length);
+    for (const c of CARDS) assert.ok(c.title && c.foot, `${c.id}: title/foot`);
+  });
+  test("[P1] the products card names every product", () => {
+    const foot = CARDS.find((c) => c.id === "products").foot;
+    for (const p of products) assert.ok(foot.includes(p.name), `products card omits ${p.name}`);
+  });
+});
+
+describe("products data", () => {
+  const ART = ["culprit", "recurr", "jain-sphere", "terminal"];
+  test("[P0] slugs are unique and URL-safe", () => {
+    assert.equal(new Set(products.map((p) => p.slug)).size, products.length);
+    for (const p of products) assert.match(p.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+  test("[P0] every product has the fields its page renders", () => {
+    for (const p of products) {
+      for (const k of ["name", "kind", "tagline", "summary"]) assert.ok(p[k]?.length > 3, `${p.slug}.${k}`);
+      assert.ok(p.status.label && p.status.detail, `${p.slug}: status`);
+      assert.ok(ART.includes(p.art), `${p.slug}: art "${p.art}"`);
+      assert.ok(p.features.length >= 4, `${p.slug}: features`);
+      for (const f of p.features) assert.ok(f.title && f.body.length > 20, `${p.slug}: feature ${f.title}`);
+    }
+  });
+  test("[P0] availability is consistent: available products have a real link, others a waitlist or none", () => {
+    for (const p of products) {
+      if (p.status.available) {
+        assert.equal(p.waitlistEmail, undefined, `${p.slug}: available but has a waitlist`);
+        assert.ok(p.action || p.slug === "culprit", `${p.slug}: available with no way to get it`);
+      }
+      if (p.action) {
+        const u = new URL(p.action.href);
+        assert.equal(u.protocol, "https:");
+        assert.ok(p.action.label.length > 3);
+        assert.ok(p.status.available, `${p.slug}: store link on an unavailable product`);
+      }
+    }
+  });
+  test("[P1] every screenshot file exists and has positive dimensions and meaningful alt text", () => {
+    for (const p of products) for (const s of p.screenshots) {
+      assert.ok(existsSync(new URL(`../public${s.src}`, import.meta.url)), `${s.src} missing`);
+      assert.ok(s.w > 0 && s.h > 0, `${s.src}: size`);
+      assert.ok(s.alt.length >= 30, `${s.src}: alt too short`);
+      assert.ok(s.caption.length >= 10, `${s.src}: caption`);
+    }
+  });
+  test("[P1] summaries and captions never end with a stranded last word", () => {
+    for (const p of products) {
+      assert.match(p.summary, /\S \S+$/, `${p.slug}: summary not widow-protected`);
+      for (const s of p.screenshots) assert.match(s.caption, /\S \S+$/, `${s.src}: caption`);
+    }
+  });
+  test("[P1] product copy makes no unverifiable claims", () => {
+    const text = JSON.stringify(products);
+    assert.doesNotMatch(text, /\b\d[\d,.]*\+? (users|downloads|customers)\b|#1\b|award|best-in-class|rated \d/i);
+  });
+  test("[P2] Jain Sphere facts match the listing it came from", () => {
+    const j = products.find((p) => p.slug === "jain-sphere");
+    assert.equal(j.kind, "Android app");
+    assert.equal(j.screenshots.length, 5);
+    assert.ok(j.screenshots.every((s) => s.h > s.w), "phone screenshots are portrait");
+    assert.equal(j.features.length, 6);
+  });
+});
+
+describe("approach page content (source-level)", () => {
+  const src = readFile(new URL("../app/approach/page.tsx", import.meta.url), "utf8");
+  const block = src.match(/const engagement = \[([\s\S]*?)\] as const;/)?.[1] ?? "";
+  const steps = [...block.matchAll(/title: "([^"]+)"/g)].map((m) => m[1]);
+  test("[P0] the engagement runs six steps in the intended order", () => {
+    assert.deepEqual(steps, ["Understand", "Shape", "Plan", "Build", "Test", "Evolve"]);
+  });
+  test("[P1] every step has what-we-do, deliverable, AI use and a human check", () => {
+    for (const k of ["body", "deliverable", "ai", "check"]) assert.equal((block.match(new RegExp(` ${k}: "`, "g")) ?? []).length, 6, k);
+  });
+  test("[P1] every step's AI line is paired with a human-check line that says a person decides or verifies", () => {
+    const checks = [...block.matchAll(/check: "([^"]+)"/g)].map((m) => m[1]);
+    for (const c of checks) assert.match(c, /review|check|decision|decide|human|engineers|tests|trim|source|explain/i, c);
+  });
+  test("[P1] every icon used by the stepper exists in the icon set", () => {
+    const icons = readFile(new URL("../components/Icons.tsx", import.meta.url), "utf8");
+    for (const m of block.matchAll(/icon: "([a-z]+)"/g)) assert.ok(icons.includes(`case "${m[1]}"`), `unknown icon ${m[1]}`);
+  });
+});

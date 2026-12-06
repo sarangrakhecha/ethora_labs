@@ -136,7 +136,7 @@ export default function ProductsIndex() {
               ) : (
                 <div className="overflow-hidden rounded-xl border border-gold-deep/25"><div className="aspect-[400/150]"><ProductArt name="recurr" /></div></div>
               )}
-              <p className="mt-3 text-sm text-slate">From our internal build. <Link href="/products/recurr/" className="underline underline-offset-4 hover:text-ink">See more screens</Link>.</p>
+              <p className="mt-3 text-sm text-muted-light">From our internal build. <Link href="/products/recurr/" className="underline underline-offset-4 hover:text-ink">See more screens</Link>.</p>
             </Reveal>
             <Reveal delay={80}>
               <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold-deep">Renewal &amp; Recurring-Commitment Management</p>
@@ -165,15 +165,15 @@ export default function ProductsIndex() {
 
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr]">
               <div>
-                <h3 className="text-sm font-medium uppercase tracking-wider text-slate">{recurrAudiences.business.label}</h3>
+                <h3 className="text-sm font-medium uppercase tracking-wider text-muted-light">{recurrAudiences.business.label}</h3>
                 <ul className="mt-2 space-y-1 text-muted-light">{recurrAudiences.business.items.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
               <div>
-                <h3 className="text-sm font-medium uppercase tracking-wider text-slate">{recurrAudiences.personal.label}</h3>
+                <h3 className="text-sm font-medium uppercase tracking-wider text-muted-light">{recurrAudiences.personal.label}</h3>
                 <ul className="mt-2 space-y-1 text-muted-light">{recurrAudiences.personal.items.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
               <div>
-                <h3 className="text-sm font-medium uppercase tracking-wider text-slate">Worth knowing</h3>
+                <h3 className="text-sm font-medium uppercase tracking-wider text-muted-light">Worth knowing</h3>
                 <p className="mt-2 leading-relaxed text-muted-light">{recurrSavingsNote}</p>
               </div>
             </div>
@@ -204,7 +204,7 @@ export default function ProductsIndex() {
               <a href={jainSphere.action!.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
                 {jainSphere.action!.label} <Icon name="arrow" />
               </a>
-              <Link href="/products/jain-sphere/" className="inline-flex items-center gap-2 text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">
+              <Link href="/products/jain-sphere/" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">
                 Explore Jain Sphere
               </Link>
             </div>

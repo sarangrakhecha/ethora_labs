@@ -519,6 +519,245 @@ const run = async () => {
   check("focus is visible on keyboard navigation",
     await page.evaluate(() => { const el = document.activeElement; return !!el && getComputedStyle(el).outlineStyle !== "none"; }));
 
+
+  /* ===================================================== added coverage: new pages + UX */
+
+  /* ------------------------------------------------ approach: engagement stepper */
+  console.log("\nApproach: engagement stepper");
+  {
+    const a = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await a.goto(BASE + "/approach/");
+    await a.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    const tabs = a.locator('[role="tab"]');
+    check("six steps shown as tabs [P0]", (await tabs.count()) === 6);
+    check("first step is selected by default [P1]", (await tabs.nth(0).getAttribute("aria-selected")) === "true");
+    check("panel shows the first step's content [P0]", (await a.locator('[role="tabpanel"] h3').textContent()) === "Understand");
+    check("AI layer is hidden until asked for [P0]", !(await a.locator('[role="tabpanel"]').innerText()).toLowerCase().includes("with ai"));
+    const names = ["Understand", "Shape", "Plan", "Build", "Test", "Evolve"];
+    const seen = [];
+    for (let i = 0; i < 6; i++) { await tabs.nth(i).click(); seen.push(await a.locator('[role="tabpanel"] h3').textContent()); }
+    check("clicking each step shows that step, in order [P0]", JSON.stringify(seen) === JSON.stringify(names), seen.join(","));
+    check("only the chosen step is aria-selected [P1]", (await a.$$eval('[role="tab"]', (t) => t.filter((x) => x.getAttribute("aria-selected") === "true").length)) === 1);
+    check("panel is labelled by its tab [P1]", (await a.locator('[role="tabpanel"]').getAttribute("aria-labelledby")) === (await tabs.nth(5).getAttribute("id")));
+    const sw = a.locator('[role="switch"]');
+    check("switch starts off [P1]", (await sw.getAttribute("aria-checked")) === "false");
+    await sw.click();
+    check("switch on reveals the AI line and its human check [P0]", await (async () => { const t = (await a.locator('[role="tabpanel"]').innerText()).toLowerCase(); return t.includes("with ai") && t.includes("human check"); })());
+    check("switch reports its state [P1]", (await sw.getAttribute("aria-checked")) === "true");
+    await tabs.nth(1).click();
+    check("AI setting persists when changing step [P1]", (await a.locator('[role="tabpanel"]').innerText()).toLowerCase().includes("human check"));
+    const aiTexts = new Set();
+    for (let i = 0; i < 6; i++) { await tabs.nth(i).click(); aiTexts.add((await a.locator('[role="tabpanel"]').innerText()).split("\n").find((l) => /^AI|Summar|Explore|Draft|Generate|Find/.test(l)) ?? i); }
+    check("each step has its own AI content [P1]", aiTexts.size === 6, `${aiTexts.size} distinct`);
+    await sw.click();
+    check("switch off hides the AI layer again [P1]", !(await a.locator('[role="tabpanel"]').innerText()).toLowerCase().includes("human check"));
+    await tabs.nth(0).click();
+    check("Previous is disabled on the first step, Next on the last [P2]",
+      (await a.getByRole("button", { name: "Previous" }).isDisabled()) && (await (async () => { await tabs.nth(5).click(); return a.getByRole("button", { name: "Next step" }).isDisabled(); })()));
+    await tabs.nth(0).click();
+    await a.getByRole("button", { name: "Next step" }).click();
+    check("Next step advances one step [P1]", (await a.locator('[role="tabpanel"] h3').textContent()) === "Shape");
+    await a.getByRole("button", { name: "Previous" }).click();
+    check("Previous goes back one step [P1]", (await a.locator('[role="tabpanel"] h3').textContent()) === "Understand");
+    // Keyboard: the switch is reachable and operable without a mouse.
+    await sw.focus(); await a.keyboard.press("Space");
+    check("switch toggles from the keyboard [P1]", (await sw.getAttribute("aria-checked")) === "true");
+    await a.keyboard.press("Space");
+    // The page has three numbered sections and the AI section.
+    const heads = await a.$$eval("h2", (h) => h.map((x) => x.textContent.trim()));
+    check("page has its three numbered sections [P1]", ["How we think", "How we work with you", "AI, where it earns its place"].every((t) => heads.includes(t)), heads.join(" | "));
+    check("four AI capability cards [P1]", (await a.locator("section", { has: a.locator("h2", { hasText: "AI, where it earns its place" }) }).locator("ul > li").count()) === 4);
+    await a.close();
+    for (const width of [390, 768]) {
+      const t = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: true });
+      await t.goto(BASE + "/approach/");
+      await t.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+      await t.locator('[role="tab"]').nth(3).tap();
+      await t.locator('[role="switch"]').tap();
+      check(`${width}px: tap works on steps and the AI switch [P1]`, (await t.locator('[role="tabpanel"] h3').textContent()) === "Build" && (await t.locator('[role="switch"]').getAttribute("aria-checked")) === "true");
+      const small = await t.$$eval('[role="tab"], [role="switch"], [role="tabpanel"] button', (els) => els.filter((e) => { const r = e.closest("label")?.getBoundingClientRect() ?? e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map((e) => e.textContent.trim() || e.getAttribute("role")));
+      check(`${width}px: stepper controls are at least 40px to tap [P2]`, small.length === 0, small.join(", "));
+      await t.close();
+    }
+  }
+
+  /* ----------------------------------------------------------- Jain Sphere product */
+  console.log("\nJain Sphere");
+  {
+    const j = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await j.goto(BASE + "/products/jain-sphere/");
+    await j.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    const cta = j.locator('a:has-text("Get it on Google Play")').first();
+    check("Google Play button goes to the real listing [P0]", ((await cta.getAttribute("href")) ?? "").includes("play.google.com/store/apps/details?id=com.jainsphere.app"));
+    check("Google Play button opens in a new tab, safely [P1]", (await cta.getAttribute("target")) === "_blank" && /noopener/.test((await cta.getAttribute("rel")) ?? ""));
+    await j.waitForTimeout(500);
+    const shots = await j.$$eval('ul[aria-label$="screenshots"] img', (imgs) => imgs.map((i) => ({ ok: i.complete && i.naturalWidth > 0, alt: i.alt })));
+    check("all five screenshots load [P0]", shots.length === 5 && shots.every((s) => s.ok), JSON.stringify(shots.filter((s) => !s.ok)));
+    check("every screenshot has descriptive alt text [P1]", shots.every((s) => s.alt.length > 30));
+    check("six feature cards [P1]", (await j.locator("section", { has: j.locator("h2", { hasText: "What it does" }) }).locator("ul > li").count()) === 6);
+    check("lists the other products, not itself [P1]", (await j.locator("main").innerText()).includes("Culprit") && !/Our other products?[\s\S]*Jain Sphere[\s\S]*Let/.test(await j.locator("main").innerText()));
+    // Strip behaviour: fits (no scroll, no dots) when wide, scrolls with dots when narrow.
+    const strip = (w) => j.setViewportSize({ width: w, height: 900 }).then(() => j.waitForTimeout(400)).then(() => j.evaluate(() => {
+      const t = document.querySelector('ul[aria-label$="screenshots"]');
+      return { overflow: t.scrollWidth - t.clientWidth, dots: getComputedStyle(document.querySelector('[role="tablist"][aria-label$="position"]')).display };
+    }));
+    for (const w of [1024, 1280, 1920]) { const r = await strip(w); check(`${w}px: screenshots fit, with no pointless dots [P2]`, r.overflow <= 1 && r.dots === "none", JSON.stringify(r)); }
+    for (const w of [390, 768]) { const r = await strip(w); check(`${w}px: screenshots scroll and show position dots [P2]`, r.overflow > 50 && r.dots !== "none", JSON.stringify(r)); }
+    await j.close();
+  }
+
+  /* ------------------------------------- products appear everywhere they should */
+  console.log("\nProducts across the site");
+  {
+    const names = ["Culprit", "Recurr", "Jain Sphere"];
+    const d = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await d.goto(BASE + "/");
+    await d.click('header button[aria-controls="prod-menu"]');
+    const menu = await d.locator("#prod-menu").innerText();
+    check("desktop Products menu lists every product [P0]", names.every((n) => menu.includes(n)), menu);
+    await d.locator('#prod-menu a[href*="jain-sphere"]').click();
+    await d.waitForURL("**/products/jain-sphere/**");
+    check("Products menu opens the Jain Sphere page [P1]", d.url().includes("/products/jain-sphere"));
+    await d.goto(BASE + "/");
+    await d.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    const panels = await d.$$eval("#products ul > li", (li) => li.map((x) => x.innerText));
+    check("home showcase has a panel per product plus 'Why we build' [P0]", panels.length === 4 && names.every((n) => panels.some((p) => p.includes(n))), `${panels.length} panels`);
+    await d.close();
+    const m = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+    await m.goto(BASE + "/");
+    await m.tap('header button[aria-label="Open menu"]');
+    await m.tap('button[aria-controls="m-prod"]');
+    const mm = await m.locator("#m-prod").innerText();
+    check("mobile Products menu lists every product [P0]", names.every((n) => mm.includes(n)), mm);
+    await m.close();
+    const idx = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await idx.goto(BASE + "/products/");
+    const txt = await idx.locator("main").innerText();
+    check("products index has a section and a Play link for Jain Sphere [P0]", txt.includes("Jain Sphere") && (await idx.locator('a[href*="play.google.com"]').count()) >= 1);
+    check("products index copy covers all three products [P1]", /Culprit, Recurr and Jain Sphere/.test(txt) || names.every((n) => txt.includes(n)));
+    // Stacked (not squeezed) panels below 1280px: four in a row cannot fit their CTAs.
+    await idx.close();
+  }
+
+  /* --------------------------------------------------------------------- footer */
+  console.log("\nFooter");
+  for (const route of ROUTES) {
+    const f = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await f.goto(BASE + route);
+    const t = await f.locator("footer").innerText();
+    const ok = /Engineered with Integrity/i.test(t) && t.includes("hello@ethoralabs.co") && !/Engineering-led software development/.test(t) && /Our Approach/.test(t);
+    check(`${route}: footer has signature, contact and links, and no description line [P1]`, ok, t.slice(0, 120));
+    await f.close();
+  }
+
+  /* ----------------------------------------------- UX: reflow at every width */
+  console.log("\nUX: no horizontal scroll at phone, small phone, tablet and laptop widths");
+  for (const width of [320, 768, 1024]) {
+    const over = [];
+    for (const route of ROUTES) {
+      const r = await browser.newPage({ viewport: { width, height: 800 } });
+      await r.goto(BASE + route);
+      await r.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+      if (await r.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) over.push(route);
+      await r.close();
+    }
+    check(`${width}px: every route fits the viewport [P1]`, over.length === 0, over.join(", "));
+  }
+
+  /* ----------------------------------------------- UX: text stays readable */
+  console.log("\nUX: readable text sizes and tap targets");
+  for (const route of ["/", "/approach/", "/products/", "/products/jain-sphere/", "/contact/"]) {
+    const r = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+    await r.goto(BASE + route);
+    await r.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    const tiny = await r.evaluate(() => {
+      const out = [];
+      const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode()); ) {
+        if (!n.textContent.trim()) continue;
+        const el = n.parentElement; if (!el || el.closest("svg")) continue;
+        const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
+        if (parseFloat(cs.fontSize) < 11) out.push(`${parseFloat(cs.fontSize)}px "${n.textContent.trim().slice(0, 20)}"`);
+      }
+      return out.slice(0, 3);
+    });
+    check(`${route}: no text under 11px on a phone [P2]`, tiny.length === 0, tiny.join("; "));
+    const smallBtn = await r.$$eval("main a.inline-flex, main button", (els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.height < 36 && !e.closest("[aria-hidden=true]") && !e.matches("[role=switch]") && !e.matches("[aria-label^=\"Screenshot \"]"); }).map((e) => e.textContent.trim().slice(0, 24)).slice(0, 4));
+    check(`${route}: primary buttons and links are comfortably tappable [P2]`, smallBtn.length === 0, smallBtn.join("; "));
+    await r.close();
+  }
+
+  /* --------------------------------------------- UX: colour contrast (WCAG AA) */
+  console.log("\nUX: text colour contrast");
+  {
+    const lum = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    for (const route of ["/", "/approach/", "/products/", "/products/jain-sphere/", "/technologies/", "/about/"]) {
+      const r = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await r.goto(BASE + route);
+      await r.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+      await r.waitForTimeout(600);
+      const items = await r.evaluate(() => {
+        const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).map(Number); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+        const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const p = parse(getComputedStyle(e).backgroundColor); if (p && p.a > 0.9) return p.rgb; } return [255, 255, 255]; };
+        const res = new Map();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walker.nextNode()); ) {
+          const t = n.textContent.trim(); if (t.length < 3) continue;
+          const el = n.parentElement; if (!el || el.closest("svg,script,style,[aria-hidden=true]")) continue;
+          const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+          const r0 = el.getBoundingClientRect(); if (r0.width === 0 || r0.height === 0) continue;
+          const fg = parse(cs.color); if (!fg) continue;
+          const key = cs.color + "|" + bgOf(el).join(",") + "|" + cs.fontSize;
+          if (!res.has(key)) res.set(key, { fg: fg.rgb.map((v, i) => Math.round(v * fg.a + bgOf(el)[i] * (1 - fg.a))), bg: bgOf(el), size: parseFloat(cs.fontSize), weight: +cs.fontWeight, sample: t.slice(0, 28) });
+        }
+        return [...res.values()];
+      });
+      const fails = items.filter((i) => { const [a, b] = [lum(i.fg), lum(i.bg)]; const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); const large = i.size >= 24 || (i.size >= 18.66 && i.weight >= 700); return ratio < (large ? 3 : 4.5); })
+        .map((i) => `"${i.sample}" ${i.size}px`);
+      check(`${route}: text meets WCAG AA contrast [P1]`, fails.length === 0, fails.slice(0, 4).join("; "));
+      await r.close();
+    }
+  }
+
+  /* ----------------------------------- UX: keyboard reaches everything, in order */
+  console.log("\nUX: keyboard navigation");
+  {
+    const k = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await k.goto(BASE + "/products/jain-sphere/");
+    await k.keyboard.press("Tab");
+    check("first Tab stop is the skip link [P1]", (await k.evaluate(() => document.activeElement.textContent.trim())).toLowerCase().includes("skip"));
+    await k.keyboard.press("Enter");
+    const mainFocused = await k.evaluate(() => location.hash === "#main" || document.activeElement.id === "main" || !!document.activeElement.closest("main"));
+    check("skip link moves into the main content [P1]", mainFocused);
+    const stops = [];
+    for (let i = 0; i < 40; i++) { await k.keyboard.press("Tab"); if (await k.evaluate(() => document.activeElement === document.body)) break; stops.push(await k.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { tag: e.tagName, visible: cs.outlineStyle !== "none" || cs.boxShadow !== "none" || e.matches(":focus-visible"), }; })); }
+    check("every focused control shows a focus indicator [P1]", stops.every((s) => s.visible), JSON.stringify(stops.filter((s) => !s.visible).slice(0, 2)));
+    await k.close();
+  }
+
+  /* ------------------------------------------- UX: motion and print preferences */
+  console.log("\nUX: respects reduced motion");
+  {
+    const rm = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await rm.goto(BASE + "/approach/");
+    await rm.waitForTimeout(300);
+    const hidden = await rm.$$eval(".reveal", (els) => els.filter((e) => getComputedStyle(e).opacity === "0").length);
+    check("content is not left invisible when motion is reduced [P1]", hidden === 0, `${hidden} elements still at opacity 0`);
+    await rm.close();
+  }
+
+  /* ------------------------------------- Jain Sphere / Play listing share card */
+  console.log("\nLink preview: Jain Sphere");
+  {
+    const l = await browser.newPage();
+    await l.goto(BASE + "/products/jain-sphere/");
+    const og = await l.$$eval('meta[property^="og:"]', (m) => Object.fromEntries(m.map((x) => [x.getAttribute("property"), x.content])));
+    check("og tags are specific to Jain Sphere [P0]", og["og:url"] === "https://ethoralabs.co/products/jain-sphere/" && og["og:image"].endsWith("/og/jain-sphere.png") && /Jain Sphere/.test(og["og:title"]), JSON.stringify(og));
+    const img = await fetch(BASE + "/og/jain-sphere.png");
+    check("its share card is served as an image under 300KB [P1]", img.ok && img.headers.get("content-type").includes("image/png") && (await img.arrayBuffer()).byteLength < 300 * 1024);
+    await l.close();
+  }
+
   console.log("\nConsole");
   check("no unhandled JavaScript errors", consoleErrors.length === 0, consoleErrors.slice(0, 5).join("\n      "));
 

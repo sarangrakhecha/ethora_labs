@@ -129,7 +129,7 @@ export default function ScreenshotStrip({ shots, label = "Screenshots", cardWidt
             aria-selected={i === active}
             aria-label={`Screenshot ${i + 1} of ${shots.length}`}
             onClick={() => goTo(i)}
-            className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-gold" : "w-2 bg-ivory/25 hover:bg-ivory/40"}`}
+            className={`relative h-2 rounded-full transition-all before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] ${i === active ? "w-6 bg-gold" : "w-2 bg-ivory/25 hover:bg-ivory/40"}`}
           />
         ))}
       </div>

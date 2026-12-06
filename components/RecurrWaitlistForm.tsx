@@ -87,7 +87,7 @@ export default function RecurrWaitlistForm({ accent, fallbackEmail, variant = "b
 
   if (status === "closed") {
     return isLink ? (
-      <button type="button" onClick={open} className="text-[15px] font-medium underline underline-offset-4 hover:text-ink" style={{ color: accent }}>
+      <button type="button" onClick={open} className="inline-flex min-h-11 items-center text-[15px] font-medium underline underline-offset-4 hover:text-ink" style={{ color: accent }}>
         Join the waitlist
       </button>
     ) : (

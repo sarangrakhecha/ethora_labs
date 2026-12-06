@@ -43,7 +43,7 @@ export default function EngagementExplorer({ steps }: { steps: readonly Engageme
       <div id="eng-panel" role="tabpanel" aria-labelledby={`eng-tab-${i}`} className="mt-10 rounded-xl border border-ivory/15 bg-navy-deep p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h3 className="font-serif text-2xl sm:text-3xl">{s.title}</h3>
-          <label className="inline-flex cursor-pointer items-center gap-3 text-sm">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm">
             <span className={ai ? "text-gold" : "text-muted-dark"}>Show where AI helps</span>
             <button type="button" role="switch" aria-checked={ai} onClick={() => setAi(!ai)}
               className={`relative h-6 w-11 rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-gold ${ai ? "border-gold bg-gold/90" : "border-ivory/30 bg-navy"}`}>
@@ -74,8 +74,8 @@ export default function EngagementExplorer({ steps }: { steps: readonly Engageme
           </div>
         )}
         <div className="mt-6 flex items-center justify-between text-sm">
-          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="text-gold underline-offset-4 hover:underline disabled:opacity-30">Previous</button>
-          <button type="button" onClick={() => setI(Math.min(steps.length - 1, i + 1))} disabled={i === steps.length - 1} className="text-gold underline-offset-4 hover:underline disabled:opacity-30">Next step</button>
+          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="min-h-11 px-2 text-gold underline-offset-4 hover:underline disabled:opacity-30">Previous</button>
+          <button type="button" onClick={() => setI(Math.min(steps.length - 1, i + 1))} disabled={i === steps.length - 1} className="min-h-11 px-2 text-gold underline-offset-4 hover:underline disabled:opacity-30">Next step</button>
         </div>
       </div>
     </div>

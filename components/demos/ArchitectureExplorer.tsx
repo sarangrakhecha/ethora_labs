@@ -37,9 +37,9 @@ export default function ArchitectureExplorer() {
       </div>
 
       <div aria-live="polite" className="rounded-lg border border-gold/40 bg-navy p-6">
-        <h4 className="font-serif text-2xl">{node.name}</h4>
+        <h3 className="font-serif text-2xl">{node.name}</h3>
         <p className="mt-3 leading-relaxed text-muted-dark">{node.role}</p>
-        <h5 className="mt-6 text-sm font-medium uppercase tracking-wider text-slate">Engineering considerations</h5>
+        <h4 className="mt-6 text-sm font-medium uppercase tracking-wider text-slate">Engineering considerations</h4>
         <ul className="mt-3 space-y-2.5">
           {node.considerations.map((c) => (
             <li key={c} className="flex gap-3 leading-relaxed text-ivory">

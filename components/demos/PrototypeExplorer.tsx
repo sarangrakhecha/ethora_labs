@@ -31,7 +31,7 @@ export default function PrototypeExplorer() {
 
       <div aria-live="polite" className="mt-7 rounded-lg border border-gold-deep/25 bg-white/70 p-6">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold-deep">Step {index + 1} of {PROTOTYPE_STEPS.length}</p>
-        <h4 className="mt-2 font-serif text-2xl">{step.name}</h4>
+        <h3 className="mt-2 font-serif text-2xl">{step.name}</h3>
         <p className="mt-1 font-serif text-lg italic text-muted-light">{step.question}</p>
         <p className="mt-4 leading-relaxed text-muted-light">{step.body}</p>
         <p className="mt-5 flex items-start gap-2 border-t border-gold-deep/20 pt-4 text-ink">
