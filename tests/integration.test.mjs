@@ -178,6 +178,15 @@ describe("navigation reflects the product line-up", () => {
     assert.doesNotMatch(text, /Culprit or Recurr\?/, "stale two-product call to action");
     assert.doesNotMatch(text, /Culprit and Recurr (solve|are two)/, "stale two-product copy");
   });
+  test("[P1] no page anywhere still lists the products as a closed pair", () => {
+    // A contact-form option read "A product (Culprit or Recurr)" for a while after a third
+    // product shipped, because only /products/ was ever checked for stale wording.
+    const pair = /\b(Culprit (?:and|or) Recurr|Recurr (?:and|or) Culprit)\b/;
+    for (const [route, html] of PAGES) {
+      const text = visibleText(html);
+      assert.doesNotMatch(text, pair, `${route}: names only two of ${products.length} products`);
+    }
+  });
 });
 
 describe("product pages", () => {
@@ -267,5 +276,96 @@ describe("copy hygiene", () => {
   });
   test("[P2] the unicode apostrophe and dash style is consistent (no ' -- ' or space-hyphen-space)", () => {
     for (const [route, html] of PAGES) assert.doesNotMatch(visibleText(html), / -- | - (?=[A-Z])/, `${route}: ASCII dash used as punctuation`);
+  });
+});
+
+/** Width/height of a .webp without a dependency: VP8 (lossy), VP8L (lossless) or VP8X. */
+function webpSize(buf) {
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") return null;
+  const kind = buf.toString("ascii", 12, 16);
+  if (kind === "VP8 ") return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === "VP8L") {
+    const b = buf.readUInt32LE(21);
+    return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 };
+  }
+  if (kind === "VP8X") return { w: (buf.readUIntLE(24, 3) & 0xffffff) + 1, h: (buf.readUIntLE(27, 3) & 0xffffff) + 1 };
+  return null;
+}
+
+describe("screenshot assets", () => {
+  const shots = products.flatMap((p) => p.screenshots.map((s) => ({ ...s, slug: p.slug })));
+  test("[P1] every screenshot's declared size matches the real file", () => {
+    for (const s of shots) {
+      const size = webpSize(readFileSync(join(OUT, s.src)));
+      assert.ok(size, `${s.src}: not a readable webp`);
+      assert.deepEqual({ w: size.w, h: size.h }, { w: s.w, h: s.h }, `${s.src}: file is ${size.w}x${size.h}, data says ${s.w}x${s.h}`);
+    }
+  });
+  test("[P2] screenshots stay within a sensible weight and width budget", () => {
+    // Nothing on the site displays a screenshot wider than ~600 CSS px, so 1400 covers a
+    // 2x screen. These shipped at 2000px wide, which cost ~190KB of wasted bytes per page.
+    const tooWide = shots.filter((s) => s.w > 1400).map((s) => `${s.src} ${s.w}px`);
+    assert.deepEqual(tooWide, []);
+    const tooHeavy = shots.map((s) => ({ src: s.src, kb: Math.round(statSync(join(OUT, s.src)).size / 1024) })).filter((s) => s.kb > 110);
+    assert.deepEqual(tooHeavy, []);
+  });
+  test("[P2] no single page ships more than 400KB of screenshots", () => {
+    for (const p of products) {
+      const kb = p.screenshots.reduce((n, s) => n + statSync(join(OUT, s.src)).size, 0) / 1024;
+      assert.ok(kb < 400, `${p.slug}: ${Math.round(kb)}KB of screenshots`);
+    }
+  });
+});
+
+describe("breadcrumbs", () => {
+  const withCrumbs = PAGES.filter(([, html]) => html.includes('aria-label="Breadcrumb"'));
+  test("[P0] every inner page except the top-level ones has a breadcrumb", () => {
+    assert.ok(withCrumbs.length >= 10, `only ${withCrumbs.length} pages have breadcrumbs`);
+  });
+  test("[P1] the current crumb is a short label, not the page's whole headline", () => {
+    for (const [route, html] of withCrumbs) {
+      const current = html.match(/<li aria-current="page"[^>]*>([^<]*)<\/li>/)?.[1];
+      assert.ok(current, `${route}: no current crumb`);
+      const text = current.replace(/&#x27;|&amp;/g, "'").trim();
+      assert.ok(text.length <= 32, `${route}: crumb is ${text.length} chars ("${text}")`);
+      assert.ok(!/[.!?]\s/.test(text), `${route}: crumb reads as a sentence ("${text}")`);
+      const h1 = visibleText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").trim();
+      if (h1.length > 32) assert.notEqual(text, h1, `${route}: crumb repeats the H1`);
+    }
+  });
+  test("[P2] BreadcrumbList structured data matches the visible trail", () => {
+    for (const [route, html] of withCrumbs) {
+      const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .map((m) => JSON.parse(m[1].replace(/&quot;/g, '"'))).find((j) => j["@type"] === "BreadcrumbList");
+      assert.ok(ld, `${route}: no BreadcrumbList`);
+      const last = ld.itemListElement.at(-1);
+      assert.equal(last.position, ld.itemListElement.length);
+      assert.ok(last.name.length <= 32, `${route}: structured crumb "${last.name}"`);
+      assert.equal(ld.itemListElement[0].name, "Home");
+    }
+  });
+});
+
+describe("deployment files", () => {
+  test("[P1] _headers and _redirects are in the build, not just in public/", () => {
+    for (const f of ["_headers", "_redirects"]) assert.ok(existsSync(join(OUT, f)), `${f} missing from the build`);
+  });
+  test("[P1] content-hashed assets are cached immutably, HTML is not", () => {
+    const h = read("_headers");
+    assert.match(h, /\/_next\/static\/\*\s*\n\s*Cache-Control: public, max-age=31536000, immutable/);
+    // A long cache on "/*" would pin every page, so a deploy would not show up.
+    assert.doesNotMatch(h, /^\/\*\s*\n(\s+[A-Za-z-]+:.*\n)*\s*Cache-Control:\s*public,\s*max-age=(?!0)/m);
+  });
+  test("[P2] the baseline security headers are set", () => {
+    const h = read("_headers");
+    for (const k of ["X-Content-Type-Options: nosniff", "Referrer-Policy:", "X-Frame-Options:"]) assert.ok(h.includes(k), `missing ${k}`);
+  });
+  test("[P1] every redirect points somewhere that exists", () => {
+    for (const line of read("_redirects").split("\n")) {
+      const m = line.trim().match(/^(\/\S*)\s+(\/\S*)\s+30[12]$/);
+      if (!m) continue;
+      const target = m[2].split("#")[0];
+      assert.ok(existsSync(join(OUT, target, "index.html")) || existsSync(join(OUT, target)), `${m[1]} -> ${m[2]} has no page`);
+    }
   });
 });

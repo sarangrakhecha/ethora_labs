@@ -51,6 +51,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
 
       <PageHero
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Capabilities", href: "/#capabilities" }]}
+        breadcrumbCurrent={s.nav.label}
         eyebrow={s.nav.label}
         title={s.headline}
         intro={s.intro}

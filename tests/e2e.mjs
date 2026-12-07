@@ -221,12 +221,33 @@ const run = async () => {
   } else {
     check("empty submit blocked", await page.locator("#e-name").isVisible());
   }
+  // [P2] A failed submit used to leave focus on the button, so a keyboard or screen-reader
+  // user was told something was wrong but not taken to it.
+  await page.goto(BASE + "/contact/");
+  await page.fill("#c-name", "");
+  await page.click("button[type=submit]").catch(() => {});
+  await sleep(250);
+  // [P1] Regression: the error slot used to appear only when there was a message, so the
+  // blur fired by pressing the button moved the button itself and the click was lost --
+  // the first press of "Send inquiry" did nothing at all.
+  check("one press of the submit button is enough to validate [P1]",
+    (await page.locator("[aria-invalid=true]").count()) === 3, `${await page.locator("[aria-invalid=true]").count()} of 3 fields flagged`);
+  check("empty submit names every missing field [P1]",
+    (await page.$$eval("#e-name, #e-email, #e-message", (ps) => ps.filter((p) => p.textContent.trim()).length)) === 3);
+  check("empty submit moves focus to the first field that needs fixing [P2]",
+    (await page.evaluate(() => document.activeElement?.id)) === "c-name", await page.evaluate(() => document.activeElement?.id));
+  await page.fill("#c-name", "Test Person");
+  await page.click("button[type=submit]").catch(() => {});
+  await sleep(250);
+  check("focus follows to the next field still missing [P2]",
+    (await page.evaluate(() => document.activeElement?.id)) === "c-email", await page.evaluate(() => document.activeElement?.id));
+
   await page.fill("#c-email", "not-an-email");
   await page.locator("#c-email").blur();
   check("invalid email rejected", (await page.textContent("#e-email")).includes("valid email"));
   await page.fill("#c-email", "someone@example.com");
   await page.locator("#c-email").blur();
-  check("valid email accepted", (await page.locator("#e-email").count()) === 0);
+  check("valid email accepted", ((await page.textContent("#e-email")) ?? "").trim() === "");
 
   /* ------------------------------------------------- Recurr waitlist CTA regression */
   // [P0] Found live: a "Join the waitlist" CTA reverting to a mailto: link opens the
@@ -711,7 +732,9 @@ const run = async () => {
   console.log("\nUX: text colour contrast");
   {
     const lum = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-    for (const route of ["/", "/approach/", "/products/", "/products/jain-sphere/", "/technologies/", "/about/"]) {
+    // Every route: a six-route sample missed a label rendered ivory-on-ivory (1:1) in a
+    // demo on a service page, so this walks the whole site instead.
+    for (const route of ROUTES) {
       const r = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       await r.goto(BASE + route);
       await r.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
@@ -737,6 +760,91 @@ const run = async () => {
       check(`${route}: text meets WCAG AA contrast [P1]`, fails.length === 0, fails.slice(0, 4).join("; "));
       await r.close();
     }
+  }
+
+  /* ------------------- risk explorer: the band card is readable in every band */
+  // [P1] bandTone used dark-theme colours on a card that sits on the page's ivory
+  // section: "Testing priority" came out ivory-on-ivory (1.00:1, invisible) in the
+  // moderate band, and under 2.1:1 in the other three. Every band is driven here,
+  // not just the one the page happens to load with.
+  console.log("\nQuality Engineering: risk explorer bands stay readable");
+  {
+    const rx = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await rx.goto(BASE + "/services/quality-engineering/");
+    await rx.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    const seen = new Set();
+    for (const [impact, probability, usage, coverage] of [[5, 5, 5, 0], [5, 4, 3, 0], [3, 3, 3, 0], [1, 1, 1, 0]]) {
+      await rx.evaluate(([i, p, u, c]) => {
+        const set = (id, v) => { const el = document.getElementById(id); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(v)); el.dispatchEvent(new Event("input", { bubbles: true })); };
+        set("risk-impact", i); set("risk-probability", p); set("risk-usage", u); set("risk-coverage", c);
+      }, [impact, probability, usage, coverage]);
+      await sleep(200);
+      const d = await rx.evaluate(() => {
+        const lum = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+        const px = (c) => c.match(/\d+/g).slice(0, 3).map(Number);
+        const label = [...document.querySelectorAll("p")].find((x) => x.textContent.trim() === "Testing priority");
+        const card = label.parentElement;
+        const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/); if (m) { const q = m[1].split(/[ ,/]+/).map(Number); if ((q[3] ?? 1) > 0.9) return q.slice(0, 3); } } return [255, 255, 255]; };
+        const bg = bgOf(card);
+        const ratio = (fg) => { const [a, b] = [lum(fg), lum(bg)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+        return { band: card.children[2]?.textContent.trim(), label: +ratio(px(getComputedStyle(label).color)).toFixed(2), border: +ratio(px(getComputedStyle(card).borderTopColor)).toFixed(2) };
+      });
+      seen.add(d.band);
+      check(`band "${d.band}": label contrast ${d.label}:1 [P1]`, d.label >= 4.5, `needs 4.5:1`);
+      check(`band "${d.band}": card border is visible [P2]`, d.border >= 1.4, `${d.border}:1`);
+    }
+    check("the four bands are all reachable [P2]", seen.size === 4, [...seen].join(","));
+    await rx.close();
+  }
+
+  /* -------------------------------- home product panels: even bands, readable widths */
+  // [P1] The art band used an aspect ratio, so a collapsed panel (a third of the active
+  // one's width, once there were four products) got a 78px sliver beside a 205px band.
+  console.log("\nHome product panels: even artwork bands, readable collapsed panels");
+  for (const width of [1280, 1440, 1920]) {
+    const hp = await browser.newPage({ viewport: { width, height: 1000 } });
+    await hp.goto(BASE + "/");
+    await hp.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+    await sleep(300);
+    const d = await hp.evaluate(() => {
+      const lis = [...document.querySelectorAll("#products ul > li")];
+      return lis.map((li) => {
+        const a = li.querySelector("a");
+        // Only panels that carry product artwork have a band; the philosophy tile is an icon.
+        const band = a.querySelector("[data-art]");
+        return { w: Math.round(a.getBoundingClientRect().width), band: band ? Math.round(band.getBoundingClientRect().height) : null };
+      });
+    });
+    const bands = d.map((x) => x.band).filter(Boolean);
+    check(`${width}px: every artwork band is the same height [P1]`, new Set(bands).size === 1, JSON.stringify(bands));
+    check(`${width}px: no panel is squeezed below 230px [P1]`, d.every((x) => x.w >= 230), JSON.stringify(d.map((x) => x.w)));
+    await hp.close();
+  }
+
+  /* --------------------------------------------- header: dropdowns and the scroll lock */
+  console.log("\nHeader: dropdowns close on focus-out, menu locks the page behind it");
+  {
+    const hd = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await hd.goto(BASE + "/");
+    await hd.click('header button[aria-controls="services-menu"]');
+    check("dropdown opens [P1]", await hd.locator("#services-menu").isVisible());
+    for (let i = 0; i < 6; i++) await hd.keyboard.press("Tab");
+    check("dropdown closes once focus leaves it [P2]", !(await hd.locator("#services-menu").isVisible()));
+    await hd.click('header button[aria-controls="prod-menu"]');
+    await hd.keyboard.press("Escape");
+    check("Escape closes the products dropdown [P1]", !(await hd.locator("#prod-menu").isVisible()));
+    await hd.close();
+    const mm = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+    await mm.goto(BASE + "/");
+    await mm.tap('header button[aria-label="Open menu"]');
+    await mm.mouse.wheel(0, 700);
+    await sleep(300);
+    check("the page behind the open menu does not scroll [P2]", (await mm.evaluate(() => window.scrollY)) === 0, `scrollY ${await mm.evaluate(() => window.scrollY)}`);
+    await mm.tap('header button[aria-label="Close menu"]');
+    await mm.mouse.wheel(0, 700);
+    await sleep(300);
+    check("scrolling works again once the menu is closed [P2]", (await mm.evaluate(() => window.scrollY)) > 100);
+    await mm.close();
   }
 
   /* ----------------------------------- UX: keyboard reaches everything, in order */

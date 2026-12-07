@@ -2,11 +2,14 @@
 import { useState } from "react";
 import { riskScore, RISK_PRESETS, type RiskInput } from "@/lib/demos";
 
+// This card sits on the page's ivory section, on a white panel -- so these are
+// light-background tones. Dark-theme tones here left the band label at 1:1 contrast
+// (ivory on ivory, invisible) in the "moderate" band and under 2.1:1 in the others.
 const bandTone = {
-  critical: "border-[#e0a0a0]/70 text-[#f0b4b4]",
-  high: "border-gold/70 text-gold",
-  moderate: "border-ivory/30 text-ivory",
-  low: "border-ivory/20 text-muted-dark",
+  critical: "border-[#c23b3b]/60 text-[#a32f2f]",
+  high: "border-gold-deep/70 text-gold-deep",
+  moderate: "border-ink/30 text-ink",
+  low: "border-ink/15 text-muted-light",
 } as const;
 
 const sliders: { key: keyof RiskInput; label: string; min: number; max: number; help: string; suffix?: string }[] = [

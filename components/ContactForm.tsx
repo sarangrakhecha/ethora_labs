@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { services } from "@/lib/services";
+import { products } from "@/lib/products";
 import { problems, site } from "@/lib/content";
 import { Icon } from "./Icons";
 
@@ -51,6 +52,7 @@ export default function ContactForm() {
   const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [context, setContext] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const mountedAt = useRef(Date.now());
   const submitting = useRef(false); // synchronous lock: React state updates are not, a fast double-click can race them
 
@@ -80,7 +82,13 @@ export default function ContactForm() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched({ name: true, email: true, message: true });
-    if (!SUBMIT_ENABLED || Object.keys(errors).length > 0 || submitting.current) return;
+    if (Object.keys(errors).length > 0) {
+      // Send focus to the first field that needs fixing, rather than leaving it on the button.
+      const first = (["name", "email", "message"] as const).find((k) => errors[k]);
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(`#c-${first}`)?.focus());
+      return;
+    }
+    if (!SUBMIT_ENABLED || submitting.current) return;
 
     if (honeypot || Date.now() - mountedAt.current < MIN_FILL_TIME_MS) {
       // Looks like a bot: pretend it worked so nothing it can observe tells it otherwise.
@@ -118,7 +126,13 @@ export default function ContactForm() {
 
   const field = "mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-[15px] text-ink placeholder:text-muted-light focus:border-gold-deep";
   const border = (k: keyof Values) => (show(k) ? "border-[#c23b3b]" : "border-ink/15");
-  const Err = ({ id, k }: { id: string; k: keyof Values }) => show(k) ? <p id={id} className="mt-1 text-sm text-[#c23b3b]">{errors[k]}</p> : null;
+  // [P2] The slot is always rendered, at a fixed height, rather than appearing with the
+  // message. Inserting it on blur moved everything below it -- including the submit
+  // button -- between mousedown and mouseup, so the browser never fired the click and the
+  // first press of "Send inquiry" did nothing.
+  const Err = ({ id, k }: { id: string; k: keyof Values }) => (
+    <p id={id} className="mt-1 min-h-[1.25rem] text-sm leading-tight text-[#c23b3b]">{show(k) ?? ""}</p>
+  );
 
   if (status === "sent") {
     return (
@@ -144,7 +158,7 @@ export default function ContactForm() {
         )}
       </div>
 
-      <form noValidate onSubmit={onSubmit} aria-describedby={SUBMIT_ENABLED ? undefined : "form-note"} className="space-y-4">
+      <form ref={formRef} noValidate onSubmit={onSubmit} aria-describedby={SUBMIT_ENABLED ? undefined : "form-note"} className="space-y-4">
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
         </div>
@@ -176,7 +190,7 @@ export default function ContactForm() {
               <select id="c-service" name="service" value={values.service} onChange={set("service")}
                 className={`${field} appearance-none border-ink/15 pr-10`}>
                 {services.map((s) => <option key={s.slug} value={s.slug}>{s.nav.label}</option>)}
-                <option value="products">A product (Culprit or Recurr)</option>
+                <option value="products">A product ({products.map((x) => x.name).join(", ")})</option>
                 <option value="other">Something else</option>
                 <option value="">Not sure yet</option>
               </select>

@@ -54,7 +54,7 @@ export const stages = [
   },
   {
     id: "improve", title: "Improve", short: "Evolve for greater impact",
-    long: "Optimize, iterate, and continuously refine based on what verification reveals.",
+    long: "Optimise, iterate, and continuously refine based on what verification reveals.",
     detail: "What verification and real use reveal feeds back into design, so each cycle tightens the product, the process and the confidence behind both.",
     points: [
       "Feed what verification and real use reveal back into the next Design",
@@ -121,7 +121,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "automation", slug: "test-automation-cicd", title: "Test Automation & CI/CD", icon: "loop",
-    description: "Build automation frameworks, optimize test pipelines, and streamline software delivery workflows.",
+    description: "Build automation frameworks, optimise test pipelines, and streamline software delivery workflows.",
     more: "We design maintainable automation suites and delivery pipelines that give fast, trustworthy feedback, and we remove the flaky, slow or manual steps that hold releases back.",
     intro: "An automated suite is only worth having if people believe its results. We build automation and delivery pipelines that are fast enough to run often and reliable enough to act on, and we fix the flaky, slow or manual steps that quietly push teams back to testing by hand.",
     what: [

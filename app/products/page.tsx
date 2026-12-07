@@ -41,6 +41,7 @@ export default function ProductsIndex() {
       {/* A. Product vision */}
       <PageHero
         breadcrumb={[{ label: "Home", href: "/" }]}
+        breadcrumbCurrent="Products"
         eyebrow={productVision.eyebrow}
         title={productVision.headline}
         intro={productVision.body}
@@ -215,6 +216,7 @@ export default function ProductsIndex() {
                 <Image key={s.src} src={s.src} alt={s.alt} width={s.w} height={s.h} className="h-auto w-1/2 rounded-xl border border-ivory/15" />
               ))}
             </div>
+            <p className="mt-3 text-center text-sm text-muted-dark">From the Google Play listing.</p>
           </Reveal>
         </div>
       </section>

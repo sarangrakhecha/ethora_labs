@@ -44,6 +44,25 @@ export default function Header() {
   // Close everything on navigation.
   useEffect(() => { setOpen(false); setServicesOpen(false); setProdOpen(false); }, [pathname]);
 
+  // While the mobile menu is open, the page behind it should not scroll away under the
+  // panel. Also close it if the viewport grows past the breakpoint that hides it, so the
+  // lock can never outlive the menu.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => { if (wide.matches) setOpen(false); };
+    wide.addEventListener("change", onWide);
+    return () => { document.body.style.overflow = previous; wide.removeEventListener("change", onWide); };
+  }, [open]);
+
+  // Tabbing out of an open dropdown should close it, the same way clicking away does --
+  // otherwise it stays open over the page with focus somewhere else entirely.
+  const closeOnFocusOut = (setter: (v: boolean) => void) => (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setter(false);
+  };
+
   const close = () => { setOpen(false); setServicesOpen(false); setProdOpen(false); };
   const onServices = pathname?.startsWith("/services") ?? false;
   const onProducts = pathname?.startsWith("/products") ?? false;
@@ -72,7 +91,7 @@ export default function Header() {
         <nav aria-label="Primary" className="hidden items-center gap-2 lg:flex">
           <Link href="/about" aria-current={isCurrent("/about") ? "page" : undefined} className={linkCls(isCurrent("/about"))}>About</Link>
 
-          <div ref={servicesRef} className="relative">
+          <div ref={servicesRef} onBlur={closeOnFocusOut(setServicesOpen)} className="relative">
             <button type="button" aria-expanded={servicesOpen} aria-controls="services-menu" aria-haspopup="true"
               onClick={() => { setServicesOpen((v) => !v); setProdOpen(false); }} className={`${linkCls(onServices)} gap-1.5`}>
               Services <Icon name="chevron" className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
@@ -98,7 +117,7 @@ export default function Header() {
             )}
           </div>
 
-          <div ref={prodRef} className="relative">
+          <div ref={prodRef} onBlur={closeOnFocusOut(setProdOpen)} className="relative">
             <button type="button" aria-expanded={prodOpen} aria-controls="prod-menu" aria-haspopup="true"
               onClick={() => { setProdOpen((v) => !v); setServicesOpen(false); }} className={`${linkCls(onProducts)} gap-1.5`}>
               Products <Icon name="chevron" className={`transition-transform ${prodOpen ? "rotate-180" : ""}`} />

@@ -58,22 +58,22 @@ export const products: Product[] = [
     ],
     screenshots: [
       {
-        src: "/products/culprit/hero.webp", w: 1600, h: 1000,
+        src: "/products/culprit/hero.webp", w: 1280, h: 800,
         alt: "Culprit side panel beside a checkout page, with badges reading No accounts, Nothing leaves your device, and Chrome side panel.",
         caption: "Every failure leaves a clue. No accounts, nothing leaves your device.",
       },
       {
-        src: "/products/culprit/selectors.webp", w: 1600, h: 1000,
+        src: "/products/culprit/selectors.webp", w: 1280, h: 800,
         alt: "Culprit's selector panel showing a recommended test-attribute selector alongside role, visible-text, CSS and XPath alternatives, each rated unique/stable, fair or fragile.",
         caption: "One recommended selector, stated honestly \u2014 with the alternatives and their trade-offs shown alongside it.",
       },
       {
-        src: "/products/culprit/masking.webp", w: 1600, h: 1000,
+        src: "/products/culprit/masking.webp", w: 1280, h: 800,
         alt: "A request payload before and after masking, with a signature, bearer token, card number and CVV each replaced by [REDACTED].",
         caption: "Sensitive values are masked where recognised \u2014 applied before anything is shown or copied.",
       },
       {
-        src: "/products/culprit/bug-report.webp", w: 1600, h: 1000,
+        src: "/products/culprit/bug-report.webp", w: 1280, h: 800,
         alt: "A failure's What happened panel next to the Markdown bug report Culprit generates from it, with reproduction steps and the failing request.",
         caption: "From click to bug report in one press: reproduction steps, the request, and the result, ready to paste into a ticket.",
       },
@@ -108,16 +108,16 @@ export const products: Product[] = [
     // uneven grid, and it's already covered in full in the "Forward it. We'll track it."
     // vision section below, so nothing is lost by not repeating it here too.
     screenshots: [
-      { src: "/products/recurr/overview.webp", w: 2000, h: 1250,
+      { src: "/products/recurr/overview.webp", w: 1280, h: 800,
         alt: "Recurr overview dashboard greeting the user, showing renewal exposure, cost opportunities, verified savings and annual spend, plus a list of renewals that need attention.",
         caption: "Overview: what needs a decision, surfaced first — not buried in a list." },
-      { src: "/products/recurr/renewals.webp", w: 2000, h: 1250,
+      { src: "/products/recurr/renewals.webp", w: 1280, h: 800,
         alt: "Recurr renewals list filtered to Needs attention, showing Adobe Creative Cloud, Shakti Metals and HubSpot with action deadlines and days-left countdowns.",
         caption: "Renewals: ordered by the last day you can still change your mind." },
-      { src: "/products/recurr/vendors.webp", w: 2000, h: 1250,
+      { src: "/products/recurr/vendors.webp", w: 1280, h: 800,
         alt: "Recurr vendors table listing software, suppliers, leases and service contracts with owner, status, renewal date and annual cost.",
         caption: "Vendors: every recurring commitment in one directory, not scattered across inboxes." },
-      { src: "/products/recurr/savings.webp", w: 2000, h: 1250,
+      { src: "/products/recurr/savings.webp", w: 1280, h: 800,
         alt: "Recurr savings page showing Verified savings, Avoided spend and Cost opportunity totals, with a breakdown of each underneath.",
         caption: "Savings: a figure only counts once the real-world action is actually confirmed." },
     ],

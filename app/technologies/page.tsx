@@ -35,6 +35,7 @@ export default function TechnologiesPage() {
     <>
       <PageHero
         breadcrumb={[{ label: "Home", href: "/" }]}
+        breadcrumbCurrent="Technologies"
         eyebrow="Technologies"
         title="The right technology. For the right problem."
         intro="Good engineering starts with understanding the problem. We select technologies based on maintainability, reliability, performance, and long-term value — not popularity alone."

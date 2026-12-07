@@ -1,0 +1,26 @@
+# Response headers for the Cloudflare deployment (same mechanism as public/_redirects,
+# which is already live). Without this file every asset came back as
+# "cache-control: public, max-age=0, must-revalidate" -- including the content-hashed
+# JavaScript, CSS and fonts under /_next/static, which can never change under the same
+# URL, so each repeat visit re-validated ~700KB it already had.
+#
+# HTML is deliberately left alone: it keeps must-revalidate, so a deploy is visible
+# immediately rather than after a cache expires.
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Screenshots and share cards are not content-hashed, so these stay short enough that a
+# replaced image is picked up the next day rather than being pinned for a year.
+/products/*
+  Cache-Control: public, max-age=86400
+/og/*
+  Cache-Control: public, max-age=86400
+/brand/*
+  Cache-Control: public, max-age=86400
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

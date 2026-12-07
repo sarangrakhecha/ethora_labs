@@ -35,9 +35,13 @@ export default function ExpandingPanels({ panels, heightClass = "xl:h-[38rem]" }
         const isActive = i === active;
         const inner: ReactNode = (
           <>
-            {/* The diagram spans the panel and grows with it, so the motion enlarges it. */}
+            {/* The diagram spans the panel and grows with it, so the motion enlarges it.
+                Its height is fixed rather than an aspect ratio: with four panels in a row
+                the collapsed ones are a third of the active one's width, and a ratio made
+                their art a 78px sliver beside the active panel's 205px band. ProductArt
+                slices to fill, so every band is the same height whatever the width. */}
             {p.art && (
-              <span className="-mx-6 -mt-6 mb-5 block aspect-[400/150] max-h-56 shrink-0 overflow-hidden border-b border-ivory/10">
+              <span data-art className="-mx-6 -mt-6 mb-5 block h-[9.5rem] shrink-0 overflow-hidden border-b border-ivory/10">
                 <ProductArt name={p.art} />
               </span>
             )}
@@ -81,7 +85,7 @@ export default function ExpandingPanels({ panels, heightClass = "xl:h-[38rem]" }
         return (
           <li
             key={p.key}
-            style={{ flexGrow: isActive ? 2.6 : 1 }}
+            style={{ flexGrow: isActive ? 2 : 1 }}
             className="min-w-0 transition-[flex-grow] duration-500 ease-out xl:basis-0"
           >
             {p.external ? (
