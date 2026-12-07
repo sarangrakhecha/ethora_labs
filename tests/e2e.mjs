@@ -246,6 +246,26 @@ const run = async () => {
     check(`${route}: stays on the same page [P0]`, page.url() === BASE + route, page.url());
   }
 
+  // [P1] Opening the form left an empty (but still space-taking) message row under it, so the
+  // form grew taller than the button beside it and the "Explore the Product" button
+  // drifted out of line. Controls in the same row must share a top edge and a height.
+  console.log("\nOpening the waitlist form keeps the hero buttons aligned");
+  for (const width of [1440, 1024]) {
+    const al = await browser.newPage({ viewport: { width, height: 900 } });
+    await al.goto(BASE + "/products/recurr/");
+    const before = await al.locator('a:has-text("Explore the Product")').boundingBox();
+    await al.locator('button:has-text("Join the Waitlist")').first().click();
+    await sleep(200);
+    const after = await al.locator('a:has-text("Explore the Product")').boundingBox();
+    const input = await al.locator('input[type="email"]').first().boundingBox();
+    const join = await al.locator('button[type="submit"]').first().boundingBox();
+    check(`${width}px: input, Join and Explore share one top edge and height [P1]`,
+      Math.abs(input.y - join.y) < 2 && Math.abs(join.y - after.y) < 2 && Math.abs(input.height - after.height) < 2,
+      JSON.stringify({ input: [input.y, input.height], join: [join.y, join.height], explore: [after.y, after.height] }));
+    check(`${width}px: opening the form does not move the Explore button [P1]`, Math.abs(before.y - after.y) < 2, `${before.y} -> ${after.y}`);
+    await al.close();
+  }
+
   // [P2] Opening the waitlist field and then clicking away without submitting left it
   // open, showing a "Please enter your email" error for a field nobody was filling in.
   // Clicking elsewhere should collapse it back to the plain button.

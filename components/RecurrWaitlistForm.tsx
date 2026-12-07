@@ -114,7 +114,7 @@ export default function RecurrWaitlistForm({ accent, fallbackEmail, variant = "b
       <button type="submit" disabled={status === "sending"} className={`shrink-0 ${solidBtnCls}`} style={{ background: accent }}>
         {status === "sending" ? "Joining…" : <>Join <Icon name="arrow" /></>}
       </button>
-      <div aria-live="polite" className={`mt-2 basis-full text-sm ${isLink ? "text-[#c23b3b]" : "text-[#e08787]"}`}>
+      <div aria-live="polite" className={`mt-2 basis-full text-sm empty:hidden ${isLink ? "text-[#c23b3b]" : "text-[#e08787]"}`}>
         {touched && error && <p id={errorId}>{error}</p>}
         {status === "error" && (
           <p>
