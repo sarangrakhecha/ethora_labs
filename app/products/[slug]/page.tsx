@@ -25,9 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const title = `${p.name} | Ethora Labs`;
   const url = `https://ethoralabs.co/products/${p.slug}/`;
   return {
-    title, description: p.summary,
+    title, description: p.metaDescription,
     alternates: { canonical: url },
-    ...share({ path: `/products/${p.slug}/`, title, description: p.summary, card: p.slug }),
+    ...share({ path: `/products/${p.slug}/`, title, description: p.metaDescription, card: p.slug }),
   };
 }
 

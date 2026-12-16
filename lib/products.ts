@@ -12,6 +12,13 @@ export type Product = {
   kind: string;
   tagline: string;
   summary: string;
+  /**
+   * The <meta name="description"> for the product page. `summary` is also the visible
+   * hero intro, and at 230-270 characters it is right for the page but is truncated by
+   * search engines around 160. This is the search-results version of the same claim;
+   * it is never rendered on the page.
+   */
+  metaDescription: string;
   status: { label: string; detail: string; available: boolean };
   /** Capability areas as described by the team. No expanded claims until copy is supplied. */
   areas: string[];
@@ -42,6 +49,8 @@ export const products: Product[] = [
     tagline: "Every failure leaves a clue.",
     summary:
       "Culprit is our proprietary Chrome extension for software debugging. It records what happened in the browser, ties each failed request back to the click that caused it, and turns that into a selector, a reproduction and a bug report you can paste straight into a ticket.",
+    metaDescription:
+      "A Chrome extension for debugging: Culprit ties each failed request back to the click that caused it, turning it into a bug report you can paste into a ticket.",
     status: {
       label: "Available on the Chrome Web Store",
       detail: "Culprit is published and installable today.",
@@ -92,6 +101,8 @@ export const products: Product[] = [
     tagline: "Know before it renews.",
     summary:
       "Recurr helps businesses and individuals stay ahead of recurring commitments — from subscriptions and memberships to vendor contracts and insurance.",
+    metaDescription:
+      "Recurr helps businesses and individuals stay ahead of recurring commitments, from subscriptions and memberships to vendor contracts and insurance.",
     status: {
       label: "In development",
       detail: "Recurr is being built and is not yet publicly available.",
@@ -137,6 +148,8 @@ export const products: Product[] = [
     tagline: "Daily Jain practice, in your pocket.",
     summary:
       "Jain Sphere is an Android app for daily Jain practice \u2014 a Jain calendar with sunrise and sunset timings, a pachchhkan library, shlokas and prayers, a temple and sthanak finder, and a quiz and kids corner, for you and your family.",
+    metaDescription:
+      "An Android app for daily Jain practice: a Jain calendar with sunrise and sunset timings, a pachchhkan library, shlokas, a temple finder and a kids corner.",
     status: {
       label: "Available on Google Play",
       detail: "Jain Sphere is published and installable today.",
@@ -291,6 +304,8 @@ export const openSource = {
   tagline: "Learn the terminal by saving a ship, not by reading slides.",
   summary:
     "A small arcade game that teaches the command line by making you use it. Each station drops you into a real bash prompt: what you type actually runs, and a real file has to move before anything unlocks. 502 automated tests, 98% coverage, zero dependencies, MIT.",
+  metaDescription:
+    "A small arcade game that teaches the command line by making you use it: a real bash prompt at every station, where what you type actually runs.",
   href: "https://github.com/sarangrakhecha/TerminalQuest",
   facts: ["8 commands, 3 levels", "502 automated tests", "98% coverage", "Zero dependencies", "MIT"],
   why: "Almost nobody teaches the terminal itself \u2014 ls, cd, cat, mkdir, mv, rm \u2014 the commands used dozens of times a day. Most people pick it up the slow way, one searched error at a time. TerminalQuest is a small attempt at fixing that the fun way: the \u201cpuzzle\u201d at every station is solved by typing one real command, in a real shell, with real consequences \u2014 not a simulated, multiple-choice version of it.",

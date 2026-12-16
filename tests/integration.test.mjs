@@ -25,6 +25,33 @@ const metaContent = (html, key) => {
   return tag ? attr(tag, "content") : undefined;
 };
 
+describe("sitemap lastmod reflects content, not build time", () => {
+  // [P2] `lastModified: new Date()` told crawlers that all thirteen pages had changed on
+  // every rebuild, including rebuilds that changed nothing a reader would notice. A lastmod
+  // that always says "today" is one search engines learn to discount.
+  const stamps = [...sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]);
+
+  test("[P1] every URL carries a lastmod", () => {
+    assert.equal(stamps.length, ROUTES.length, `${ROUTES.length} URLs but ${stamps.length} lastmod values`);
+  });
+
+  test("[P1] each lastmod is a plain YYYY-MM-DD date that exists", () => {
+    for (const d of stamps) {
+      assert.match(d, /^\d{4}-\d{2}-\d{2}$/, `not a plain date: ${d}`);
+      assert.ok(!Number.isNaN(Date.parse(d)), `unparseable date: ${d}`);
+    }
+  });
+
+  test("[P1] no page claims to have changed in the future", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const d of stamps) assert.ok(d <= today, `${d} is after today (${today})`);
+  });
+
+  test("[P2] the dates are not all the same, which is what a build timestamp looks like", () => {
+    assert.ok(new Set(stamps).size > 1, `all ${stamps.length} pages share the date ${stamps[0]}`);
+  });
+});
+
 describe("routes and sitemap", () => {
   test("[P0] the sitemap lists every product and service page", () => {
     for (const p of products) assert.ok(ROUTES.includes(`/products/${p.slug}/`), `missing /products/${p.slug}/`);
@@ -35,6 +62,28 @@ describe("routes and sitemap", () => {
     assert.equal(new Set(ROUTES).size, ROUTES.length, "duplicate sitemap entries");
     for (const r of ROUTES) assert.ok(existsSync(join(OUT, r, "index.html")), `no built page for ${r}`);
   });
+  test("[P0] every built, indexable page is listed in the sitemap", () => {
+    // The check above runs data -> sitemap, so it only ever saw pages that come from the
+    // `products` and `services` arrays. TerminalQuest is built from `openSource`, outside
+    // both, and was missing from the sitemap while this suite stayed green. This runs the
+    // other way: built pages -> sitemap.
+    const walk = (dir, base = "/") => {
+      for (const name of readdirSync(dir)) {
+        if (name.startsWith("_") || name === "404") continue;
+        const full = join(dir, name);
+        if (!statSync(full).isDirectory()) continue;
+        const route = `${base}${name}/`;
+        if (existsSync(join(full, "index.html"))) {
+          const html = readFileSync(join(full, "index.html"), "utf8");
+          const noindex = /name="robots"[^>]*noindex/.test(html);
+          if (!noindex) assert.ok(ROUTES.includes(route), `built page ${route} is not in the sitemap`);
+        }
+        walk(full, route);
+      }
+    };
+    walk(OUT);
+  });
+
   test("[P1] robots.txt points at the sitemap and does not block the site", () => {
     const robots = read("robots.txt");
     assert.match(robots, /Sitemap: https:\/\/ethoralabs\.co\/sitemap\.xml/);
@@ -369,3 +418,20 @@ describe("deployment files", () => {
     }
   });
 });
+
+describe("meta descriptions fit a search result", () => {
+  // [P2] `summary` is also the visible hero intro and runs to 230-270 characters, which is
+  // right for the page but is cut off by search engines around 160. Product pages carry a
+  // separate `metaDescription` for that; this guards every page's, not just theirs.
+  for (const route of ROUTES) {
+    test(`[P2] ${route} has a description of a usable length`, () => {
+      const html = read(route === "/" ? "index.html" : `${route.replace(/^\/|\/$/g, "")}/index.html`);
+      const m = html.match(/<meta name="description" content="([^"]*)"/);
+      assert.ok(m, `${route} has no meta description`);
+      const d = m[1];
+      assert.ok(d.length >= 50, `${route}: description is only ${d.length} characters`);
+      assert.ok(d.length <= 160, `${route}: description is ${d.length} characters, truncated in search results`);
+    });
+  }
+});
+

@@ -11,7 +11,7 @@ const sans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ethoralabs.co"),
   title: "Ethora Labs | Software Engineering, Quality & IT Consulting",
-  description: "Engineering-led IT consulting: custom software development, quality engineering, test automation and CI/CD. Ethora Labs helps teams build software that works, scales and lasts.",
+  description: "Engineering-led IT consulting: custom software development, quality engineering, test automation and CI/CD. Software that works, scales and lasts.",
   // Versioned so browsers and Cloudflare's edge cache fetch the new mark instead of
   // serving a stale cached copy under the same unchanged URL. Bump the query value
   // on every file here whenever the favicon artwork changes. Safari ignores SVG tab

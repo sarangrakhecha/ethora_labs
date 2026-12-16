@@ -41,7 +41,7 @@ export const services: Service[] = [
     nav: { label: "Software Engineering", description: "Applications, APIs & integrations" },
     metaTitle: "Ethora Labs | Custom Software Engineering",
     metaDescription:
-      "Custom web applications, backend services, APIs, system integration and application modernisation, built to stay maintainable. Engineering-led software development from Ethora Labs.",
+      "Custom web applications, backend services, APIs, system integration and application modernisation, built to stay maintainable. From Ethora Labs.",
     headline: "Software built around your business. Not the other way around.",
     intro:
       "Most software does not fail on the day it ships. It fails eighteen months later, when the person who wrote it has gone, nobody is sure what the code does, and a small change takes three weeks. We build applications that survive that stage.",
@@ -98,7 +98,7 @@ export const services: Service[] = [
     nav: { label: "Quality Engineering", description: "Testing strategy & release confidence" },
     metaTitle: "Ethora Labs | Quality Engineering & Software Testing",
     metaDescription:
-      "Test strategy, risk-based testing, exploratory and regression testing, defect investigation and release-readiness assessment. Quality engineering from Ethora Labs.",
+      "Test strategy, risk-based testing, exploratory and regression testing, defect investigation and release-readiness assessment, from Ethora Labs.",
     headline: "Find what matters. Before it becomes a problem.",
     intro:
       "Testing everything equally costs as much as testing nothing deliberately, and tells you almost as little. The useful question is not how much you test, but whether the effort is pointed at the places where failure would actually hurt.",
@@ -156,7 +156,7 @@ export const services: Service[] = [
     nav: { label: "Test Automation & CI/CD", description: "Automation frameworks & pipelines" },
     metaTitle: "Ethora Labs | Test Automation & CI/CD",
     metaDescription:
-      "Test automation framework architecture, UI and API automation, CI/CD integration, flaky test investigation and failure triage. Automation that teams can trust, from Ethora Labs.",
+      "Test automation frameworks, UI and API automation, CI/CD integration, flaky test investigation and failure triage. Automation teams can trust.",
     headline: "Automation that helps teams move forward.",
     intro:
       "An automated suite is only worth having if people believe its results. The moment a red build becomes something to re-run rather than investigate, the suite has stopped being a safety net and become a tax.",
@@ -214,7 +214,7 @@ export const services: Service[] = [
     nav: { label: "Engineering & Innovation", description: "Prototyping & technical exploration" },
     metaTitle: "Ethora Labs | Engineering & Innovation",
     metaDescription:
-      "Technical feasibility studies, rapid prototypes, proofs of concept and product discovery. Evidence before investment, including where AI genuinely fits. From Ethora Labs.",
+      "Technical feasibility studies, rapid prototypes, proofs of concept and product discovery. Evidence before investment, including where AI fits.",
     headline: "Explore the idea. Validate the possibility.",
     intro:
       "The expensive mistake is rarely the prototype that failed. It is the year of development spent on an assumption nobody tested, because testing it felt like a detour.",

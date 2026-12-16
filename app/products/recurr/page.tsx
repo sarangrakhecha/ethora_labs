@@ -19,9 +19,9 @@ const forest = "#1b4332";
 
 export const metadata: Metadata = {
   title: `${recurr.name} | Ethora Labs`,
-  description: recurr.summary,
+  description: recurr.metaDescription,
   alternates: { canonical: "https://ethoralabs.co/products/recurr/" },
-  ...share({ path: "/products/recurr/", title: `${recurr.name} | Ethora Labs`, description: recurr.summary, card: "recurr" }),
+  ...share({ path: "/products/recurr/", title: `${recurr.name} | Ethora Labs`, description: recurr.metaDescription, card: "recurr" }),
 };
 
 export default function RecurrPage() {

@@ -10,9 +10,9 @@ import { Icon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: `${openSource.name} | Ethora Labs`,
-  description: openSource.summary,
+  description: openSource.metaDescription,
   alternates: { canonical: "https://ethoralabs.co/products/terminalquest/" },
-  ...share({ path: "/products/terminalquest/", title: `${openSource.name} | Ethora Labs`, description: openSource.summary, card: "terminalquest" }),
+  ...share({ path: "/products/terminalquest/", title: `${openSource.name} | Ethora Labs`, description: openSource.metaDescription, card: "terminalquest" }),
 };
 
 export default function TerminalQuestPage() {

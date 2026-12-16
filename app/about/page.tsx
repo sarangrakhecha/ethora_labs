@@ -17,7 +17,7 @@ const principles = [
 ] as const;
 
 const title = "Ethora Labs | About";
-const description = "Ethora Labs is an engineering-led technology consultancy working across software engineering, quality engineering, test automation and CI/CD, and engineering prototypes. How we work, and why.";
+const description = "Ethora Labs is an engineering-led technology consultancy: software engineering, quality engineering, test automation and CI/CD. How we work, and why.";
 
 export const metadata: Metadata = {
   title, description,
