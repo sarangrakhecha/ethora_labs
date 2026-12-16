@@ -125,7 +125,8 @@ export default function TerminalQuestPage() {
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {products.map((p) => (
               <li key={p.slug}>
-                <Link href={`/products/${p.slug}`} className="group flex h-full flex-col gap-4 rounded-xl border border-ivory/15 p-6 transition-colors hover:border-gold/70 sm:flex-row sm:items-center">
+                {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
+                <Link prefetch={false} href={`/products/${p.slug}`} className="group flex h-full flex-col gap-4 rounded-xl border border-ivory/15 p-6 transition-colors hover:border-gold/70 sm:flex-row sm:items-center">
                   <div className="h-24 w-40 shrink-0 overflow-hidden rounded-lg"><ProductArt name={p.art} /></div>
                   <span>
                     <span className="block font-serif text-xl">{p.name}</span>

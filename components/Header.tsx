@@ -59,6 +59,11 @@ export default function Header() {
 
   // Tabbing out of an open dropdown should close it, the same way clicking away does --
   // otherwise it stays open over the page with focus somewhere else entirely.
+  // Prefetch is off on every link to a dynamic route (/services/[slug], /products/[slug]).
+  // Next names their RSC payload "__next.services.$d$slug.__PAGE__.txt"; Cloudflare 307s the
+  // literal "$" to "%24" and Chromium canonicalises it straight back, so the prefetch loops
+  // until the browser gives up with ERR_TOO_MANY_REDIRECTS. Navigation is unaffected.
+
   const closeOnFocusOut = (setter: (v: boolean) => void) => (e: React.FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setter(false);
   };
@@ -102,7 +107,7 @@ export default function Header() {
                   const current = isCurrent(`/services/${s.slug}`);
                   return (
                     <li key={s.slug}>
-                      <Link href={`/services/${s.slug}`} onClick={close} aria-current={current ? "page" : undefined}
+                      <Link prefetch={false} href={`/services/${s.slug}`} onClick={close} aria-current={current ? "page" : undefined}
                         className="group flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-ivory/[0.06] focus-visible:bg-ivory/[0.06]">
                         <span className="min-w-0 flex-1">
                           <span className={`block text-[14.5px] font-medium ${current ? "text-gold" : "text-ivory"}`}>{s.nav.label}</span>
@@ -126,7 +131,7 @@ export default function Header() {
               <ul id="prod-menu" className="absolute left-0 top-full mt-2 w-[18.5rem] max-w-[calc(100vw-2rem)] rounded-lg border border-ivory/15 bg-navy-deep p-2 shadow-xl">
                 {productLinks.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/products/${p.slug}`} onClick={close} aria-current={isCurrent(`/products/${p.slug}`) ? "page" : undefined}
+                    <Link prefetch={false} href={`/products/${p.slug}`} onClick={close} aria-current={isCurrent(`/products/${p.slug}`) ? "page" : undefined}
                       className="block rounded px-3 py-2 hover:bg-ivory/10">
                       <span className="block text-[15px] font-medium text-ivory">{p.name}</span>
                       <span className="mt-0.5 block text-sm leading-snug text-muted-dark">{p.tagline}</span>
@@ -170,7 +175,7 @@ export default function Header() {
               <ul id="m-services" hidden={!servicesExpanded} className="border-l border-ivory/15 pl-3">
                 {services.map((s) => (
                   <li key={s.slug}>
-                    <Link href={`/services/${s.slug}`} onClick={close} aria-current={isCurrent(`/services/${s.slug}`) ? "page" : undefined}
+                    <Link prefetch={false} href={`/services/${s.slug}`} onClick={close} aria-current={isCurrent(`/services/${s.slug}`) ? "page" : undefined}
                       className={`block rounded px-2 py-3 ${isCurrent(`/services/${s.slug}`) ? "text-gold" : "text-ivory"}`}>
                       <span className="block text-[16px]">{s.nav.label}</span>
                       <span className="mt-0.5 block text-sm leading-snug text-muted-dark">{s.nav.description}</span>
@@ -189,7 +194,7 @@ export default function Header() {
               <ul id="m-prod" hidden={!prodExpanded} className="border-l border-ivory/15 pl-3">
                 {productLinks.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/products/${p.slug}`} onClick={close} aria-current={isCurrent(`/products/${p.slug}`) ? "page" : undefined}
+                    <Link prefetch={false} href={`/products/${p.slug}`} onClick={close} aria-current={isCurrent(`/products/${p.slug}`) ? "page" : undefined}
                       className={`block rounded px-2 py-3 ${isCurrent(`/products/${p.slug}`) ? "text-gold" : "text-ivory"}`}>
                       <span className="block text-[16px]">{p.name}</span>
                       <span className="mt-0.5 block text-sm leading-snug text-muted-dark">{p.tagline}</span>

@@ -214,7 +214,8 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {related.map((r) => r && (
               <li key={r.slug}>
-                <Link href={`/services/${r.slug}`} className="group flex h-full items-start gap-4 rounded-xl border border-ivory/15 p-5 transition-colors hover:border-gold/70">
+                {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
+                <Link prefetch={false} href={`/services/${r.slug}`} className="group flex h-full items-start gap-4 rounded-xl border border-ivory/15 p-5 transition-colors hover:border-gold/70">
                   <span>
                     <span className="block font-medium">{r.nav.label}</span>
                     <span className="mt-1 block text-sm leading-snug text-muted-dark">{r.nav.description}</span>

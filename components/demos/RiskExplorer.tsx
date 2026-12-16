@@ -9,7 +9,7 @@ const bandTone = {
   critical: "border-[#c23b3b]/60 text-[#a32f2f]",
   high: "border-gold-deep/70 text-gold-deep",
   moderate: "border-ink/30 text-ink",
-  low: "border-ink/15 text-muted-light",
+  low: "border-ink/25 text-muted-light",
 } as const;
 
 const sliders: { key: keyof RiskInput; label: string; min: number; max: number; help: string; suffix?: string }[] = [

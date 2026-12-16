@@ -30,6 +30,7 @@ export default function Capabilities() {
         <Reveal delay={80}>
           <ul className="mt-12 flex flex-col gap-4 lg:h-[24rem] xl:h-[22.5rem] lg:flex-row lg:gap-3">
             {capabilities.map((c, i) => {
+              // prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare.
               const isActive = i === active;
               return (
                 <li
@@ -38,6 +39,7 @@ export default function Capabilities() {
                   className="min-w-0 transition-[flex-grow] duration-500 ease-out lg:basis-0"
                 >
                   <Link
+                    prefetch={false}
                     href={`/services/${c.slug}`}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}

@@ -88,11 +88,12 @@ export default function TechnologyExplorer() {
           ))}
         </ul>
 
+        {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
         {related.length > 0 && (
           <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-ivory/10 pt-5 text-sm">
             <span className="text-slate">Related to:</span>
             {related.map((s) => s && (
-              <Link key={s.slug} href={`/services/${s.slug}`} className="font-medium text-gold underline underline-offset-4 hover:text-ivory">
+              <Link prefetch={false} key={s.slug} href={`/services/${s.slug}`} className="font-medium text-gold underline underline-offset-4 hover:text-ivory">
                 {s.nav.label}
               </Link>
             ))}

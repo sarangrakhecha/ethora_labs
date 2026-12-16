@@ -106,7 +106,8 @@ export default function ProductsIndex() {
                 <li key={a} className="rounded-full border border-ivory/20 px-3 py-1 text-sm text-ivory/90">{a}</li>
               ))}
             </ul>
-            <Link href="/products/culprit/" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
+            {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
+            <Link prefetch={false} href="/products/culprit/" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
               Explore Culprit <Icon name="arrow" />
             </Link>
           </Reveal>
@@ -205,7 +206,7 @@ export default function ProductsIndex() {
               <a href={jainSphere.action!.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-gold px-5 py-2.5 text-[15px] font-medium text-navy-deep transition-colors hover:bg-[#d4b98f]">
                 {jainSphere.action!.label} <Icon name="arrow" />
               </a>
-              <Link href="/products/jain-sphere/" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">
+              <Link prefetch={false} href="/products/jain-sphere/" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">
                 Explore Jain Sphere
               </Link>
             </div>
@@ -245,11 +246,11 @@ export default function ProductsIndex() {
           <Reveal>
             <p className="font-serif text-2xl leading-snug sm:text-3xl">{productsClosing}</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Link href="/products/culprit/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Culprit</Link>
+              <Link prefetch={false} href="/products/culprit/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Culprit</Link>
               <span className="text-slate" aria-hidden="true">&middot;</span>
               <Link href="/products/recurr/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Recurr</Link>
               <span className="text-slate" aria-hidden="true">&middot;</span>
-              <Link href="/products/jain-sphere/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Jain Sphere</Link>
+              <Link prefetch={false} href="/products/jain-sphere/" className="text-[15px] font-medium text-gold underline underline-offset-4 hover:text-ivory">Explore Jain Sphere</Link>
             </div>
           </Reveal>
         </div>

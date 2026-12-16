@@ -88,13 +88,14 @@ export default function ExpandingPanels({ panels, heightClass = "xl:h-[38rem]" }
             style={{ flexGrow: isActive ? 2 : 1 }}
             className="min-w-0 transition-[flex-grow] duration-500 ease-out xl:basis-0"
           >
+            {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
             {p.external ? (
               <a href={p.href} target="_blank" rel="noopener noreferrer"
                 onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={cls}>
                 {body}
               </a>
             ) : (
-              <Link href={p.href} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={cls}>
+              <Link prefetch={false} href={p.href} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={cls}>
                 {body}
               </Link>
             )}

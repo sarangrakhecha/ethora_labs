@@ -781,11 +781,17 @@ const run = async () => {
       await sleep(200);
       const d = await rx.evaluate(() => {
         const lum = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-        const px = (c) => c.match(/\d+/g).slice(0, 3).map(Number);
         const label = [...document.querySelectorAll("p")].find((x) => x.textContent.trim() === "Testing priority");
         const card = label.parentElement;
         const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/); if (m) { const q = m[1].split(/[ ,/]+/).map(Number); if ((q[3] ?? 1) > 0.9) return q.slice(0, 3); } } return [255, 255, 255]; };
         const bg = bgOf(card);
+        // Paint the colour over the card's background and read the pixel back. Tailwind's
+        // alpha modifiers compute to lab()/oklab() with an alpha channel, which a regex over
+        // the digits parses into nonsense: "oklab(0.502802 0.0142892 ...)" came out as
+        // [0, 502802, 0] and reported a 53,669,451:1 border. Canvas handles every colour
+        // syntax the browser understands and composites the alpha for us.
+        const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+        const px = (c) => { g.fillStyle = `rgb(${bg.join(",")})`; g.fillRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
         const ratio = (fg) => { const [a, b] = [lum(fg), lum(bg)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
         return { band: card.children[2]?.textContent.trim(), label: +ratio(px(getComputedStyle(label).color)).toFixed(2), border: +ratio(px(getComputedStyle(card).borderTopColor)).toFixed(2) };
       });
@@ -884,6 +890,33 @@ const run = async () => {
     const img = await fetch(BASE + "/og/jain-sphere.png");
     check("its share card is served as an image under 300KB [P1]", img.ok && img.headers.get("content-type").includes("image/png") && (await img.arrayBuffer()).byteLength < 300 * 1024);
     await l.close();
+  }
+
+  /* ------------------- dynamic routes are never prefetched (Cloudflare redirect loop) */
+  // [P2] Next names the RSC payload for a dynamic route "__next.services.$d$slug.__PAGE__.txt".
+  // Cloudflare 307s that literal "$" to "%24", Chromium canonicalises it straight back, and the
+  // prefetch loops until it dies with ERR_TOO_MANY_REDIRECTS -- four wasted round trips on every
+  // page load. Links to those routes carry prefetch={false}, so the request is never made. The
+  // loop itself only happens behind Cloudflare; what this asserts is that nothing asks for the
+  // payload at all, which is what stops it.
+  console.log("\nDynamic routes are not prefetched");
+  {
+    const pf = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const asked = [];
+    pf.on("request", (r) => { if (/\$|%24/.test(new URL(r.url()).pathname)) asked.push(new URL(r.url()).pathname); });
+    for (const route of ["/", "/products/", "/technologies/", "/services/quality-engineering/"]) {
+      await pf.goto(BASE + route, { waitUntil: "networkidle" });
+      await pf.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-visible")));
+      await sleep(300);
+      check(`${route} prefetches no dynamic-route payload [P2]`, asked.length === 0, [...new Set(asked)].join(", "));
+      asked.length = 0;
+    }
+    // Hovering a services link is what used to fire the prefetch.
+    await pf.goto(BASE + "/");
+    const link = await pf.$('a[href*="/services/"]');
+    if (link) { await link.hover(); await sleep(500); }
+    check("hovering a service link prefetches nothing [P2]", asked.length === 0, [...new Set(asked)].join(", "));
+    await pf.close();
   }
 
   console.log("\nConsole");

@@ -213,7 +213,8 @@ export default function RecurrPage() {
             <span className="gold-rule mt-5 bg-gold-deep" />
             <ul className="mt-8 grid gap-4">
               <li>
-                <Link href={`/products/${culprit.slug}`} className="group flex h-full flex-col gap-4 rounded-xl border border-gold-deep/25 bg-white/50 p-6 transition-colors hover:border-gold-deep/70 sm:flex-row sm:items-center">
+                {/* prefetch off: the "$" in a dynamic route's RSC payload name loops through Cloudflare. */}
+                <Link prefetch={false} href={`/products/${culprit.slug}`} className="group flex h-full flex-col gap-4 rounded-xl border border-gold-deep/25 bg-white/50 p-6 transition-colors hover:border-gold-deep/70 sm:flex-row sm:items-center">
                   <div className="h-24 w-40 shrink-0 overflow-hidden rounded-lg"><ProductArt name={culprit.art} /></div>
                   <span>
                     <span className="block font-serif text-xl">{culprit.name}</span>
