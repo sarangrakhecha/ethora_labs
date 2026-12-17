@@ -919,6 +919,112 @@ const run = async () => {
     await pf.close();
   }
 
+  /* ------------------------- contact form: the paths beyond validation were untested */
+  // The submit request is always intercepted here, so no test ever sends a real message.
+  console.log("\nContact form: success, failure and the bot gate");
+  {
+    const cf = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const fill = async () => {
+      await cf.fill("#c-name", "Test Person");
+      await cf.fill("#c-email", "test@example.com");
+      await cf.type("#c-message", "A real enquiry typed by a person.", { delay: 5 });
+    };
+
+    // A confirmed 2xx shows the success panel.
+    let posted = 0;
+    await cf.route("**/formspree.io/**", (r) => { posted++; r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
+    await cf.goto(BASE + "/contact/");
+    await fill();
+    await cf.click('button:has-text("Send inquiry")');
+    await cf.waitForTimeout(600);
+    check("a 2xx response shows the success panel [P1]", (await cf.textContent("body")).includes("your message is on its way"));
+    check("the message was actually posted [P1]", posted === 1, `posted ${posted} times`);
+    check("the success panel offers a way back to the form [P2]", !!(await cf.$('button:has-text("Send another message")')));
+
+    // "Send another message" returns a blank form.
+    await cf.click('button:has-text("Send another message")');
+    await cf.waitForTimeout(300);
+    check("starting over clears the fields [P2]", (await cf.inputValue("#c-name")) === "");
+
+    // A non-2xx must not claim success.
+    await cf.unroute("**/formspree.io/**");
+    await cf.route("**/formspree.io/**", (r) => r.fulfill({ status: 500, body: "" }));
+    await cf.goto(BASE + "/contact/");
+    await fill();
+    await cf.click('button:has-text("Send inquiry")');
+    await cf.waitForTimeout(600);
+    const bodyAfter = await cf.textContent("body");
+    check("a 500 does not claim the message was sent [P0]", !bodyAfter.includes("your message is on its way"));
+    check("a 500 tells the visitor something went wrong [P1]", /couldn|could not|went wrong|try again|didn/i.test(bodyAfter));
+
+    // A refused connection is handled the same way, not left hanging.
+    await cf.unroute("**/formspree.io/**");
+    await cf.route("**/formspree.io/**", (r) => r.abort("failed"));
+    await cf.goto(BASE + "/contact/");
+    await fill();
+    await cf.click('button:has-text("Send inquiry")');
+    await cf.waitForTimeout(800);
+    check("a network failure is reported, not swallowed [P1]", /couldn|could not|went wrong|try again|didn/i.test(await cf.textContent("body")));
+
+    // The honeypot still drops silently, and nothing is posted.
+    await cf.unroute("**/formspree.io/**");
+    let botPosted = 0;
+    await cf.route("**/formspree.io/**", (r) => { botPosted++; r.fulfill({ status: 200, body: "{}" }); });
+    await cf.goto(BASE + "/contact/");
+    await fill();
+    await cf.evaluate(() => {
+      const hp = document.querySelector('input[name="website"]');
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      set.call(hp, "http://spam.example"); hp.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await cf.click('button:has-text("Send inquiry")');
+    await cf.waitForTimeout(600);
+    check("a filled honeypot posts nothing [P1]", botPosted === 0, `posted ${botPosted} times`);
+    check("the honeypot drop looks like success to the bot [P2]", (await cf.textContent("body")).includes("your message is on its way"));
+
+    // A person who types and submits quickly is no longer dropped by the speed gate.
+    await cf.unroute("**/formspree.io/**");
+    let fastPosted = 0;
+    await cf.route("**/formspree.io/**", (r) => { fastPosted++; r.fulfill({ status: 200, body: "{}" }); });
+    await cf.goto(BASE + "/contact/");
+    await fill();
+    await cf.click('button:has-text("Send inquiry")'); // well inside MIN_FILL_TIME_MS
+    await cf.waitForTimeout(600);
+    check("a fast but genuine submission is still sent [P1]", fastPosted === 1, `posted ${fastPosted} times`);
+
+    // The error paragraphs must survive a render, or they are rebuilt on every keystroke.
+    await cf.unroute("**/formspree.io/**");
+    await cf.goto(BASE + "/contact/");
+    await cf.evaluate(() => document.querySelectorAll("#e-name, #e-email, #e-message").forEach((n, i) => { n.dataset.probe = String(i); }));
+    await cf.type("#c-name", "Typing", { delay: 10 });
+    check("error slots keep their DOM nodes across renders [P2]", (await cf.$$("[data-probe]")).length === 3, "a component defined in the render body remounts them");
+    await cf.close();
+  }
+
+  /* ------------------------------------- same-page hash links and modifier clicks */
+  console.log("\nSame-page hash links");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const sp = await ctx.newPage();
+    await sp.goto(BASE + "/");
+    const sel = 'a[href="/#capabilities"], a[href="#capabilities"]';
+    check("the homepage has a same-page hash link [P2]", !!(await sp.$(sel)));
+
+    await sp.click(sel);
+    await sleep(500);
+    check("a plain click scrolls to the section [P1]", (await sp.evaluate(() => window.scrollY)) > 100);
+    check("a plain click sets the hash [P2]", (await sp.evaluate(() => location.hash)) === "#capabilities");
+
+    // ctrl-click belongs to the browser: it must open a tab, not scroll.
+    await sp.goto(BASE + "/");
+    const before = ctx.pages().length;
+    await sp.click(sel, { modifiers: ["Control"] });
+    await sleep(900);
+    check("ctrl-click opens a new tab instead of scrolling [P1]", ctx.pages().length > before, `tabs ${before} -> ${ctx.pages().length}`);
+    check("ctrl-click leaves the current page where it was [P2]", (await sp.evaluate(() => window.scrollY)) < 100);
+    await ctx.close();
+  }
+
   console.log("\nConsole");
   check("no unhandled JavaScript errors", consoleErrors.length === 0, consoleErrors.slice(0, 5).join("\n      "));
 

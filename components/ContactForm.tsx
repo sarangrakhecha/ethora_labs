@@ -42,9 +42,30 @@ const FALLBACK_NOTE = "Our contact form isn't connected yet, so messages can't b
 // Real visitors take more than a couple of seconds to fill in a form; a submission
 // faster than this almost always means a bot. We drop it silently rather than telling
 // the bot its submission failed, which would only teach it to try again differently.
+//
+// "Almost always" is not "always", and the drop is indistinguishable from success for
+// whoever it catches, so speed alone no longer decides it: the gate now applies only when
+// nothing ever typed into a field either (see `typed` below). A script that sets values
+// straight onto the DOM trips both; a person who autofills and submits in a hurry trips
+// neither, and their message is actually sent.
 const MIN_FILL_TIME_MS = 2500;
 
 const empty: Values = { name: "", email: "", company: "", service: services[0]?.slug ?? "", message: "" };
+
+/**
+ * Defined here rather than inside ContactForm: a component declared in the render body is
+ * a new type on every render, so React discarded the three error paragraphs and rebuilt
+ * them on each keystroke. They are aria-describedby targets, so they are better left in
+ * place.
+ *
+ * The slot is always rendered, at a fixed height, rather than appearing with the message.
+ * Inserting it on blur moved everything below it -- including the submit button -- between
+ * mousedown and mouseup, so the browser never fired the click and the first press of
+ * "Send inquiry" did nothing.
+ */
+function ErrSlot({ id, message }: { id: string; message?: string }) {
+  return <p id={id} className="mt-1 min-h-[1.25rem] text-sm leading-tight text-[#c23b3b]">{message ?? ""}</p>;
+}
 
 export default function ContactForm() {
   const [values, setValues] = useState<Values>(empty);
@@ -54,6 +75,7 @@ export default function ContactForm() {
   const [context, setContext] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const mountedAt = useRef(Date.now());
+  const typed = useRef(false); // set by a real keystroke, which a value set straight onto the DOM never fires
   const submitting = useRef(false); // synchronous lock: React state updates are not, a fast double-click can race them
 
   // Carry the service or problem the visitor arrived from. Read from the URL rather than
@@ -76,7 +98,7 @@ export default function ContactForm() {
 
   const errors = validate(values);
   const show = (k: keyof Values) => (touched[k] ? errors[k] : undefined);
-  const set = (k: keyof Values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [k]: e.target.value }));
+  const set = (k: keyof Values) => (e: { target: { value: string } }) => { typed.current = true; setValues((v) => ({ ...v, [k]: e.target.value })); };
   const blur = (k: keyof Values) => () => setTouched((t) => ({ ...t, [k]: true }));
 
   const onSubmit = async (e: FormEvent) => {
@@ -90,7 +112,7 @@ export default function ContactForm() {
     }
     if (!SUBMIT_ENABLED || submitting.current) return;
 
-    if (honeypot || Date.now() - mountedAt.current < MIN_FILL_TIME_MS) {
+    if (honeypot || (!typed.current && Date.now() - mountedAt.current < MIN_FILL_TIME_MS)) {
       // Looks like a bot: pretend it worked so nothing it can observe tells it otherwise.
       setStatus("sent");
       return;
@@ -122,17 +144,11 @@ export default function ContactForm() {
     setTouched({});
     setStatus("idle");
     mountedAt.current = Date.now();
+    typed.current = false;
   };
 
   const field = "mt-1.5 w-full rounded-md border bg-white px-4 py-2.5 text-[15px] text-ink placeholder:text-muted-light focus:border-gold-deep";
   const border = (k: keyof Values) => (show(k) ? "border-[#c23b3b]" : "border-ink/15");
-  // [P2] The slot is always rendered, at a fixed height, rather than appearing with the
-  // message. Inserting it on blur moved everything below it -- including the submit
-  // button -- between mousedown and mouseup, so the browser never fired the click and the
-  // first press of "Send inquiry" did nothing.
-  const Err = ({ id, k }: { id: string; k: keyof Values }) => (
-    <p id={id} className="mt-1 min-h-[1.25rem] text-sm leading-tight text-[#c23b3b]">{show(k) ?? ""}</p>
-  );
 
   if (status === "sent") {
     return (
@@ -168,13 +184,13 @@ export default function ContactForm() {
             <label htmlFor="c-name" className="text-[15px] font-medium text-ink">Name <span className="text-gold-deep">*</span></label>
             <input id="c-name" name="name" autoComplete="name" required maxLength={LIMITS.name}
               aria-invalid={!!show("name")} aria-describedby="e-name" value={values.name} onChange={set("name")} onBlur={blur("name")} className={`${field} ${border("name")}`} />
-            <Err id="e-name" k="name" />
+            <ErrSlot id="e-name" message={show("name")} />
           </div>
           <div>
             <label htmlFor="c-email" className="text-[15px] font-medium text-ink">Work email <span className="text-gold-deep">*</span></label>
             <input id="c-email" name="email" type="email" autoComplete="email" required maxLength={LIMITS.email}
               aria-invalid={!!show("email")} aria-describedby="e-email" value={values.email} onChange={set("email")} onBlur={blur("email")} className={`${field} ${border("email")}`} />
-            <Err id="e-email" k="email" />
+            <ErrSlot id="e-email" message={show("email")} />
           </div>
         </div>
 
@@ -203,7 +219,7 @@ export default function ContactForm() {
           <label htmlFor="c-message" className="text-[15px] font-medium text-ink">Project description <span className="text-gold-deep">*</span></label>
           <textarea id="c-message" name="message" rows={4} required maxLength={LIMITS.message} placeholder="Tell us about your project, goal or challenge. A few sentences are enough."
             aria-invalid={!!show("message")} aria-describedby="e-message" value={values.message} onChange={set("message")} onBlur={blur("message")} className={`${field} ${border("message")} resize-y`} />
-          <Err id="e-message" k="message" />
+          <ErrSlot id="e-message" message={show("message")} />
         </div>
 
         <div>

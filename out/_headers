@@ -12,15 +12,38 @@
 
 # Screenshots and share cards are not content-hashed, so these stay short enough that a
 # replaced image is picked up the next day rather than being pinned for a year.
-/products/*
+#
+# These match file extensions rather than directories. "/products/*" also matched the
+# product HTML pages -- /products/, /products/culprit/ and the rest -- so every one of them
+# was served max-age=86400 and a deploy stayed invisible to returning visitors for a day,
+# which is exactly what the note above says must not happen. /og and /brand hold only
+# images today, but they are written the same way so the same mistake cannot come back.
+/products/*.webp
   Cache-Control: public, max-age=86400
-/og/*
+/og/*.png
   Cache-Control: public, max-age=86400
-/brand/*
+/brand/*.png
+  Cache-Control: public, max-age=86400
+/brand/*.svg
   Cache-Control: public, max-age=86400
 
+# Strict-Transport-Security is two years, the preload-list minimum. It only reaches a
+# browser over HTTPS, so it protects return visits rather than a first plain-HTTP one;
+# "Always Use HTTPS" in Cloudflare covers that first request and is a dashboard setting,
+# not something this file can do.
+#
+# The CSP is Report-Only on purpose. These pages carry inline scripts (Next's bootstrap
+# and the JSON-LD blocks), so an enforcing policy needs 'unsafe-inline' to avoid blanking
+# the site, and getting it wrong breaks every page until the next deploy. Report-Only
+# reports what an enforcing policy would have blocked while blocking nothing, so it can be
+# tightened on evidence and then renamed to Content-Security-Policy.
+#
+# Every directive below sits on its own line with no comments between: a comment indented
+# inside a rule block risks being read as a malformed header and taking the block with it.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://formspree.io

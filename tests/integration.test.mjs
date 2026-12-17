@@ -405,10 +405,43 @@ describe("deployment files", () => {
     // A long cache on "/*" would pin every page, so a deploy would not show up.
     assert.doesNotMatch(h, /^\/\*\s*\n(\s+[A-Za-z-]+:.*\n)*\s*Cache-Control:\s*public,\s*max-age=(?!0)/m);
   });
+  test("[P0] no cache rule swallows an HTML page", () => {
+    // A "/products/*" rule meant for screenshots also matched /products/, /products/culprit/
+    // and the rest, so five HTML pages were served max-age=86400 and a deploy stayed
+    // invisible to returning visitors for a day. Every long-cache rule must name a file
+    // extension, which an exported HTML route (a directory + index.html) can never match.
+    const h = read("_headers");
+    const rules = [...h.matchAll(/^(\/\S+)\s*\n(?:\s+#.*\n)*\s+Cache-Control:\s*public,\s*max-age=([1-9]\d*)/gm)];
+    assert.ok(rules.length > 0, "no long-cache rules found at all -- has the file changed shape?");
+    for (const [, pattern] of rules) {
+      // /_next/static holds only content-hashed build output -- Next never exports a page
+      // under it -- so it is the one directory a bare wildcard is safe on.
+      if (pattern.startsWith("/_next/static/")) continue;
+      assert.match(pattern, /\.[a-z0-9]+$/i, `cache rule "${pattern}" matches HTML routes, not just files`);
+    }
+  });
+  test("[P1] HSTS is set", () => {
+    assert.match(read("_headers"), /Strict-Transport-Security:\s*max-age=(\d+)/);
+    const [, age] = read("_headers").match(/Strict-Transport-Security:\s*max-age=(\d+)/);
+    assert.ok(+age >= 31536000, `max-age ${age} is under a year`);
+  });
+
   test("[P2] the baseline security headers are set", () => {
     const h = read("_headers");
     for (const k of ["X-Content-Type-Options: nosniff", "Referrer-Policy:", "X-Frame-Options:"]) assert.ok(h.includes(k), `missing ${k}`);
   });
+  test("[P2] no redirect target needs a second hop", () => {
+    // trailingSlash is on, so "/services/innovation" is itself redirected to
+    // "/services/innovation/". A legacy redirect pointing at the slashless form cost
+    // every visitor following it two round trips instead of one.
+    for (const line of read("_redirects").split("\n")) {
+      if (!line.trim() || line.trim().startsWith("#")) continue;
+      const to = line.trim().split(/\s+/)[1];
+      if (!to || !to.startsWith("/") || to.includes("#")) continue;
+      assert.ok(to.endsWith("/"), `redirect target "${to}" has no trailing slash, so it redirects again`);
+    }
+  });
+
   test("[P1] every redirect points somewhere that exists", () => {
     for (const line of read("_redirects").split("\n")) {
       const m = line.trim().match(/^(\/\S*)\s+(\/\S*)\s+30[12]$/);

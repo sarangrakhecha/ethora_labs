@@ -33,8 +33,15 @@ export default function ScrollToTop() {
   // directly instead of relying on the browser's native hash-scroll behaviour.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
+      // Leave the browser's own handling alone for anything that is not a plain left
+      // click: ctrl/cmd-click opens a new tab, shift a new window, alt downloads. This
+      // handler used to preventDefault() on all of them, so ctrl-clicking a same-page
+      // link such as "All capabilities" quietly scrolled instead of opening a tab.
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element)?.closest?.("a");
       if (!a) return;
+      // A link that opens elsewhere is the browser's business too.
+      if (a.hasAttribute("download") || (a.getAttribute("target") ?? "") !== "") return;
       const url = new URL(a.getAttribute("href") ?? "", window.location.href);
       if (url.pathname !== window.location.pathname || !url.hash) return;
       e.preventDefault();
